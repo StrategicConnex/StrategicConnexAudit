@@ -72,7 +72,7 @@ function mockReply(message: string) {
 }
 
 async function openAndSend(text = "resume los hallazgos") {
-  const utils = render(<AiCopilot contextData={{}} />);
+  const utils = render(<AiCopilot projectIds={[]} />);
   fireEvent.click(screen.getByRole("button", { name: /Strategic Copilot/i }));
   const textarea = screen.getByPlaceholderText(
     /Pregúntale al Copilot/i,
@@ -227,7 +227,7 @@ describe("AiCopilot — errores con semántica real (tarea 0.6)", () => {
 describe("AiCopilot — accesibilidad del diálogo (tarea 0.8)", () => {
   it("expone la conversación como log y Escape cierra devolviendo el foco", async () => {
     mockReply("ok");
-    render(<AiCopilot contextData={{}} />);
+    render(<AiCopilot projectIds={[]} />);
 
     const trigger = screen.getByRole("button", { name: /Strategic Copilot/i });
     fireEvent.click(trigger);
@@ -295,7 +295,7 @@ function mockOpenStream(firstChunk?: string) {
 describe("AiCopilot — Stop con AbortController (Task 1.2)", () => {
   it("el envío viaja con AbortSignal y Stop conserva el parcial SIN error", async () => {
     const fetchMock = mockOpenStream("Texto parcial llegado ");
-    render(<AiCopilot contextData={{}} />);
+    render(<AiCopilot projectIds={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /Strategic Copilot/i }));
 
     const textarea = screen.getByPlaceholderText(
@@ -327,7 +327,7 @@ describe("AiCopilot — Stop con AbortController (Task 1.2)", () => {
 
   it("Stop antes del primer chunk no deja error ni respuesta ficticia", async () => {
     mockOpenStream(); // nunca entrega texto
-    render(<AiCopilot contextData={{}} />);
+    render(<AiCopilot projectIds={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /Strategic Copilot/i }));
 
     const textarea = screen.getByPlaceholderText(

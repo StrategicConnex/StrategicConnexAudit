@@ -3,8 +3,8 @@ layout: default
 title: Changelog
 nav_order: 6
 permalink: /docs/changelog
-version: 1.2
-fecha: 2026-11-01
+version: 1.3
+fecha: 2026-12-20
 autor: Equipo SCAUDIT
 estado: Aprobado
 ---
@@ -19,6 +19,18 @@ estado: Aprobado
 1. TOC
 {:toc}
 </details>
+
+---
+
+## Diciembre 2026 - Cierre de baches técnicos y CI
+
+### ✅ 2026-12-20 - TD-20/21/24/28/29: CI verde, particiones, contexto Copilot server-side y 1 CTE
+
+- **TD-24 RESUELTA**: el Copilot flotante ya no envía `dashboardData` desde el cliente; `AiCopilot` envía solo `dashboardContext: { projectIds }` (máx. 50 UUIDs visibles) y `src/server/ai/dashboard-context.ts` resuelve en un único CTE bajo RLS + `owner_id = userId` nombre, dominio, salud de la última auditoría completada, conteo de issues e integraciones sin credenciales. Validación estricta (`400 Contexto del dashboard inválido`), `context` se mantiene como fallback legado y `intelligenceContext` conserva prioridad. OpenAPI y `docs/chat/CHAT-CONTRACT.md` actualizados.
+- **TD-21 RESUELTA**: higiene automática de particiones de `uptime_logs` en `src/trigger/uptime-partition-hygiene.ts` conectada a `cleanup-old-logs` (sin cron nuevo): pre-crea particiones UTC N/N+1/N+2 y elimina particiones `uptime_logs_YYYY_MM` de más de 13 meses; tests PGlite.
+- **TD-28 (a) RESUELTA**: `intelligence-context.ts` reescrito a un solo statement CTE bajo `withRLS` (misma semántica), reduciendo los roundtrips de contexto; (b) `scheduleAiUsage` con `after()`; (c) latencia objetivo pendiente de medición post-deploy.
+- **TD-20 y TD-29 RESUELTOS**: jobs `API Contract Test` (modo efímero local sin dependencia del owner) e `Integration (Postgres real)` verdes en CI.
+- **Tablero**: 29 deudas → 22 resueltas, 3 abiertas (TD-08, TD-17, TD-18), 1 bloqueada (TD-27) y 2 parciales (TD-23, TD-28).
 
 ---
 

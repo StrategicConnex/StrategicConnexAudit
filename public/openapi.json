@@ -2212,7 +2212,25 @@
             "type": "object",
             "nullable": true,
             "additionalProperties": true,
-            "description": "Contexto del panel flotante. El servidor lo delimita y escapa; intelligenceContext lo reemplaza."
+            "description": "Contexto legado del panel flotante (clientes antiguos). El servidor lo delimita y escapa; dashboardContext e intelligenceContext lo reemplazan."
+          },
+          "dashboardContext": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "TD-24: IDs visibles del dashboard. El servidor resuelve nombre, salud, conteo de issues e integraciones bajo RLS; reemplaza a context.",
+            "required": [
+              "projectIds"
+            ],
+            "properties": {
+              "projectIds": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           },
           "intelligenceContext": {
             "type": "object",

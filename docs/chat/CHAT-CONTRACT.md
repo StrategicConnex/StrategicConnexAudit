@@ -3,7 +3,7 @@ title: Contrato de chat
 nav_order: 8.4
 permalink: /docs/chat/chat-contract
 version: 2.0
-fecha: 2026-10-27
+fecha: 2026-12-20
 autor: StrategicConnex Engineering
 estado: Vigente
 ---
@@ -29,7 +29,8 @@ Las tres superficies comparten autenticación, rate limit, cuota, validación de
 - La sesión se valida server-side mediante la cookie de Supabase. Sin sesión: `401`.
 - Los recursos de Intelligence se resuelven server-side bajo RLS. El cliente no puede inyectar hallazgos, títulos ni severidades.
 - `intelligenceContext` solo admite IDs (`projectId`, `investigationId`, `findingId`) y se valida como UUID. Un recurso inexistente o fuera del tenant responde `404`.
-- `context` es el contexto del panel flotante y se delimita/escapa en servidor. Cuando llega `intelligenceContext`, este sustituye a `context` y fuerza `mode: "analyst"`.
+- `dashboardContext` solo admite IDs (`projectIds`, hasta 50 UUIDs); el servidor construye el contexto del dashboard bajo RLS (nombre, dominio, salud de la última auditoría, conteo de issues e integraciones) y descarta cualquier dato libre enviado por el cliente.
+- `context` es el contexto legado del panel flotante y se delimita/escapa en servidor. Cuando llegan `dashboardContext` o `intelligenceContext`, sustituyen a `context`. `intelligenceContext` tiene prioridad sobre `dashboardContext` y fuerza `mode: "analyst"`.
 
 ### 2.2 Rate limit y cuota
 
@@ -54,6 +55,7 @@ Las tres superficies comparten autenticación, rate limit, cuota, validación de
   "messages": [
     { "role": "user", "content": "¿Qué debería priorizar esta semana?" }
   ],
+  "dashboardContext": { "projectIds": ["uuid"] },
   "context": { "projects": [], "summary": { "totalProjects": 0 } },
   "intelligenceContext": {
     "projectId": "uuid",
@@ -68,11 +70,12 @@ Las tres superficies comparten autenticación, rate limit, cuota, validación de
 |---|---|---|---|
 | `mode` | `"copilot" \| "analyst"` | No | Default `copilot`. Con `intelligenceContext` se fuerza `analyst`. |
 | `messages` | `ChatTurn[]` | Sí | Validación y truncado de §2.3. |
-| `context` | objeto \| `null` | No | Contexto del panel flotante; se delimita y escapa. |
-| `intelligenceContext` | objeto | No | Solo IDs UUID; se resuelve bajo RLS y sustituye a `context`. |
+| `context` | objeto \| `null` | No | Contexto legado del panel flotante; se delimita y escapa. |
+| `dashboardContext` | objeto | No | Solo `projectIds` (máx. 50 UUIDs); se resuelve bajo RLS y sustituye a `context`. |
+| `intelligenceContext` | objeto | No | Solo IDs UUID; se resuelve bajo RLS, sustituye a `context` y tiene prioridad sobre `dashboardContext`. |
 | `stream` | boolean | No | Solo `true` activa SSE. Cualquier otro valor conserva JSON. |
 
-`intelligenceContext` rechaza claves desconocidas y UUID inválidos con `400`.
+`dashboardContext` rechaza claves desconocidas, `projectIds` no array, UUID inválidos o más de 50 IDs con `400` (`Contexto del dashboard inválido`). `intelligenceContext` rechaza claves desconocidas y UUID inválidos con `400`.
 
 ### 3.2 Response JSON (sin `stream`)
 
@@ -256,6 +259,6 @@ Invariantes:
 - Parser SSE compartido: `src/features/dashboard/chat/chat-stream.ts` y sus tests.
 - Gate de sprint: suite completa, `test:contract`, `guard:i18n`, `typecheck` y build de producción.
 
-## 13. Deuda registrada — TD-24
+## 13. Deuda registrada — TD-24 (RESUELTA)
 
-El Copilot flotante del dashboard todavía construye y envía `dashboardData` desde el cliente. El servidor lo delimita y escapa, pero no puede verificar su integridad ni acotarlo al tenant como haría un loader server-side. La conversión a contexto server-side queda registrada como **TD-24** en `docs/technical-debt/TECH-DEBT-REGISTER.md` y se abordará como follow-up posterior al Sprint 2; no forma parte de este contrato ni de la implementación actual.
+El Copilot flotante del dashboard construía y enviaba `dashboardData` desde el cliente. El servidor lo delimitaba y escapaba, pero no podía verificar su integridad ni acotarlo al tenant. **TD-24 queda resuelta**: `AiCopilot` envía solo `dashboardContext: { projectIds }` (máximo 50 UUIDs visibles) y el servidor lo resuelve en un único CTE bajo RLS + `owner_id = userId` (`src/server/ai/dashboard-context.ts`), devolviendo únicamente agregados verificados (nombre, dominio, salud de la última auditoría completada, conteo de issues críticos/advertencias e integraciones sin credenciales). `context` se conserva como fallback legado para clientes antiguos. Registro en `docs/technical-debt/TECH-DEBT-REGISTER.md`.

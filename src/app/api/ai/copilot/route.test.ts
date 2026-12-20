@@ -19,6 +19,7 @@ const mockQuota = vi.fn();
 const mockCallAI = vi.fn();
 const mockCallAIStream = vi.fn();
 const mockLoadIntelligenceContext = vi.fn();
+const mockLoadDashboardContext = vi.fn();
 const mockRecordUnverified = vi.fn();
 
 vi.mock("@/shared/lib/ratelimit", () => ({
@@ -40,6 +41,11 @@ vi.mock("@/server/ai/ai-usage", () => ({
 
 vi.mock("@/server/ai/intelligence-context", () => ({
   loadIntelligenceCopilotContext: (...args: unknown[]) => mockLoadIntelligenceContext(...args),
+}));
+
+vi.mock("@/server/ai/dashboard-context", () => ({
+  loadDashboardCopilotContext: (...args: unknown[]) => mockLoadDashboardContext(...args),
+  MAX_DASHBOARD_CONTEXT_PROJECTS: 50,
 }));
 
 vi.mock("@/server/ai/ai-router", () => ({
@@ -99,6 +105,10 @@ describe("AI: Copilot — POST", () => {
       summary: { totalProjects: 0 },
       investigation: null,
       findings: [],
+    });
+    mockLoadDashboardContext.mockResolvedValue({
+      projects: [],
+      summary: { totalProjects: 0, totalCriticalIssues: 0, totalWarningIssues: 0 },
     });
     mockCallAI.mockResolvedValue({
       success: true,
@@ -473,6 +483,106 @@ describe("AI: Copilot — POST", () => {
     expect(sent.messages[0].content).not.toContain("HALLAZGO FALSO DEL CLIENTE");
   });
 
+  it("dashboardContext válido resuelve el contexto en servidor e ignora el contexto libre", async () => {
+    mockLoadDashboardContext.mockResolvedValueOnce({
+      projects: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          name: "Acme",
+          domain: "acme.test",
+          latestAudit: {
+            id: "44444444-4444-4444-8444-444444444444",
+            status: "completed",
+            healthScore: 85,
+            criticalIssues: 1,
+            warningIssues: 0,
+          },
+          integrations: [{ type: "slack", status: "connected" }],
+        },
+      ],
+      summary: { totalProjects: 1, totalCriticalIssues: 1, totalWarningIssues: 0 },
+    });
+
+    await POST(
+      createRequest({
+        messages: [{ role: "user", content: "¿cómo está mi cuenta?" }],
+        dashboardContext: { projectIds: ["11111111-1111-4111-8111-111111111111"] },
+        context: { projects: [{ name: "HALLAZGO FALSO DEL CLIENTE" }] },
+      }) as never,
+      "u-1",
+    );
+
+    expect(mockLoadDashboardContext).toHaveBeenCalledWith("u-1", [
+      "11111111-1111-4111-8111-111111111111",
+    ]);
+    const sent = mockCallAI.mock.calls[0][0] as { messages: { role: string; content: string }[] };
+    expect(sent.messages[0].content).toContain("Acme");
+    expect(sent.messages[0].content).not.toContain("HALLAZGO FALSO DEL CLIENTE");
+  });
+
+  it("dashboardContext rechaza forma inválida antes de consultar o llamar a la IA", async () => {
+    const invalidBodies = [
+      { projectIds: "no-es-array" },
+      { projectIds: ["not-a-uuid"] },
+      { projectIds: [], extra: true },
+      { projectIds: Array.from({ length: 51 }, () => "11111111-1111-4111-8111-111111111111") },
+    ];
+
+    for (const dashboardContext of invalidBodies) {
+      const res = await POST(
+        createRequest({
+          messages: [{ role: "user", content: "hola" }],
+          dashboardContext,
+        }) as never,
+        "u-1",
+      );
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({
+        success: false,
+        error: "Contexto del dashboard inválido",
+      });
+    }
+    expect(mockLoadDashboardContext).not.toHaveBeenCalled();
+    expect(mockCallAI).not.toHaveBeenCalled();
+  });
+
+  it("dashboardContext con projectIds vacío es válido y consulta los proyectos activos", async () => {
+    const res = await POST(
+      createRequest({
+        messages: [{ role: "user", content: "hola" }],
+        dashboardContext: { projectIds: [] },
+      }) as never,
+      "u-1",
+    );
+
+    expect(res.status).toBe(200);
+    expect(mockLoadDashboardContext).toHaveBeenCalledWith("u-1", []);
+  });
+
+  it("intelligenceContext tiene prioridad sobre dashboardContext", async () => {
+    mockLoadIntelligenceContext.mockResolvedValueOnce({
+      project: {
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "Acme",
+        domain: "acme.test",
+      },
+      investigation: null,
+      findings: [],
+    });
+
+    await POST(
+      createRequest({
+        messages: [{ role: "user", content: "analiza" }],
+        intelligenceContext: { projectId: "11111111-1111-4111-8111-111111111111" },
+        dashboardContext: { projectIds: ["11111111-1111-4111-8111-111111111111"] },
+      }) as never,
+      "u-1",
+    );
+
+    expect(mockLoadIntelligenceContext).toHaveBeenCalledTimes(1);
+    expect(mockLoadDashboardContext).not.toHaveBeenCalled();
+  });
+
   it("rechaza propiedades de contexto que no sean identificadores", async () => {
     const res = await POST(
       createRequest({
@@ -798,6 +908,10 @@ describe("AI: Copilot — streaming (stream: true)", () => {
       summary: { totalProjects: 0 },
       investigation: null,
       findings: [],
+    });
+    mockLoadDashboardContext.mockResolvedValue({
+      projects: [],
+      summary: { totalProjects: 0, totalCriticalIssues: 0, totalWarningIssues: 0 },
     });
     mockCallAI.mockResolvedValue({
       success: true,

@@ -16,6 +16,10 @@ import {
   type ConversationTurn,
 } from '@/server/ai/copilot-prompt';
 import { loadIntelligenceCopilotContext } from '@/server/ai/intelligence-context';
+import {
+  loadDashboardCopilotContext,
+  MAX_DASHBOARD_CONTEXT_PROJECTS,
+} from '@/server/ai/dashboard-context';
 import { parseCitations, toCitedFindings, type CitedFinding } from '@/server/ai/citations';
 import { buildCriticalSuggestion, toSuggestionFindings } from '@/server/ai/chat-suggestions';
 import { recordUnverifiedCitations } from '@/server/observability/chat-telemetry';
@@ -270,7 +274,8 @@ export const POST = withRateLimit(
 
       const body = await req.json().catch(() => null);
       mark("body");
-      const { messages, context, mode = 'copilot', stream, intelligenceContext } = body ?? {};
+      const { messages, context, mode = 'copilot', stream, intelligenceContext, dashboardContext } =
+        body ?? {};
 
       if (!messages || !Array.isArray(messages) || messages.length === 0) {
         return NextResponse.json({ success: false, error: 'Mensajes inválidos' }, { status: 400 });
@@ -300,16 +305,15 @@ export const POST = withRateLimit(
       let promptMode = mode;
       // Solo los hallazgos resueltos por el loader (RLS) pueden citarse.
       let validatedFindings: CitedFinding[] = [];
+      const isUuid = (value: unknown): value is string =>
+        typeof value === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
       if (intelligenceContext !== undefined) {
         const ids = intelligenceContext as {
           projectId?: unknown;
           investigationId?: unknown;
           findingId?: unknown;
         };
-        const isUuid = (value: unknown): value is string =>
-          typeof value === 'string' &&
-          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-
         if (
           !ids || typeof ids !== 'object' || Array.isArray(ids) ||
           (ids.projectId !== undefined && !isUuid(ids.projectId)) ||
@@ -337,6 +341,28 @@ export const POST = withRateLimit(
         promptContext = resolvedContext;
         promptMode = 'analyst';
         validatedFindings = toCitedFindings(resolvedContext);
+      } else if (dashboardContext !== undefined) {
+        // TD-24: el Copilot flotante sólo envía los IDs visibles; el servidor
+        // construye el contexto verificado bajo RLS y descarta datos del cliente.
+        const payload = dashboardContext as { projectIds?: unknown } | null;
+        if (
+          !payload ||
+          typeof payload !== 'object' ||
+          Array.isArray(payload) ||
+          Object.keys(payload).some((key) => key !== 'projectIds') ||
+          !Array.isArray(payload.projectIds) ||
+          payload.projectIds.length > MAX_DASHBOARD_CONTEXT_PROJECTS ||
+          !payload.projectIds.every(isUuid)
+        ) {
+          return NextResponse.json(
+            { success: false, error: 'Contexto del dashboard inválido' },
+            { status: 400 },
+          );
+        }
+        promptContext = await loadDashboardCopilotContext(
+          userId,
+          payload.projectIds as string[],
+        );
       }
       mark("ctx");
 

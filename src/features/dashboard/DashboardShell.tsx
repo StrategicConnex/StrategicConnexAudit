@@ -151,7 +151,7 @@ export function DashboardShell({ defaultTab, children }: DashboardShellProps) {
         {/* Floating AI Copilot Widget — nace cuando los datos llegan */}
         {chrome && (
           <AiCopilot
-            contextData={chrome.dashboardData}
+            projectIds={chrome.dashboardData.map((project) => project.id)}
             onGeneratingChange={setCopilotGenerating}
           />
         )}

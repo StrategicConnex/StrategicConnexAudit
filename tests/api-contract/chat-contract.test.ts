@@ -147,10 +147,24 @@ describe('Chat contract — documento normativo', () => {
     expect(contract).toContain('stream: true');
   });
 
-  it('registra TD-24 para el contexto cliente del Copilot flotante', () => {
+  it('documenta dashboardContext server-side y resuelve TD-24', () => {
+    const spec = loadJson(resolve(__dirname, '../../public/openapi.json'));
+    const post = get(spec, 'paths', '/api/ai/copilot', 'post');
+    const requestSchema = resolveRef(
+      spec,
+      get(post, 'requestBody', 'content', 'application/json', 'schema'),
+    );
+    expect(get(requestSchema, 'properties', 'dashboardContext', 'additionalProperties')).toBe(false);
+    expect(get(requestSchema, 'properties', 'dashboardContext', 'required')).toEqual([
+      'projectIds',
+    ]);
+    expect(
+      get(requestSchema, 'properties', 'dashboardContext', 'properties', 'projectIds', 'maxItems'),
+    ).toBe(50);
     expect(debt).toMatch(/\| TD-24 \|/);
     expect(debt).toContain('dashboardData');
     expect(debt).toContain('TD-24');
+    expect(debt).toMatch(/\| TD-24 \|[^\n]*RESUELTA/);
     expect(contract).toContain('TD-24');
   });
 

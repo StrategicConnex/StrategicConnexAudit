@@ -12,8 +12,9 @@ type Message = ChatBubbleMessage;
 
 type CopilotMode = 'copilot' | 'analyst';
 
-export function AiCopilot({ contextData, onGeneratingChange }: {
-  contextData: unknown;
+export function AiCopilot({ projectIds, onGeneratingChange }: {
+  /** IDs de los proyectos visibles; el servidor resuelve el contexto bajo RLS. */
+  projectIds: string[];
   /** Notifica al exterior (ej. red neuronal) cuando empieza/termina una generación. */
   onGeneratingChange?: (generating: boolean) => void;
 }) {
@@ -139,7 +140,7 @@ export function AiCopilot({ contextData, onGeneratingChange }: {
           messages: baseMessages
             .filter((m) => !m.isError && !m.isStreaming)
             .map(({ role, content }) => ({ role, content })),
-          context: contextData,
+          dashboardContext: { projectIds },
           mode
         }),
         signal: controller.signal,
