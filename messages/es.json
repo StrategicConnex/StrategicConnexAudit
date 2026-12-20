@@ -204,7 +204,8 @@
       "marketplace": "Marketplace",
       "settings": "Configuración",
       "portfolio": "Portafolio",
-      "triage": "Triage"
+      "triage": "Triage",
+      "compliance": "Cumplimiento ISO 27001"
     },
     "hints": {
       "intelligence": "Inteligencia: amenazas y hallazgos de seguridad explicados en simple.",
@@ -843,5 +844,38 @@
     "progressCurrent": "En curso: {step}",
     "progressAI": "Analizando evidencia con IA (puede tardar 1-2 min)",
     "progressStarting": "Iniciando evaluación…"
+  },
+  "compliance": {
+    "title": "Cumplimiento ISO 27001",
+    "subtitle": "Estado de los 93 controles del Anexo A",
+    "percent": "Conformidad",
+    "pendingNotice": "Los controles sin cobertura automática requieren declaración manual.",
+    "status": {
+      "compliant": "Confirmado",
+      "declared": "Declarado",
+      "non_compliant": "No conforme",
+      "not_applicable": "No aplicable",
+      "no_signal": "Sin señal"
+    },
+    "theme": {
+      "a5": "Organizacional",
+      "a6": "Personas",
+      "a7": "Físicos",
+      "a8": "Tecnológicos"
+    },
+    "filter": {
+      "all": "Todos",
+      "compliant": "Confirmados/Declarados",
+      "non_compliant": "No conformes",
+      "no_signal": "Sin señal",
+      "not_applicable": "No aplicables"
+    },
+    "attest": "Declarar",
+    "attestTitle": "Declaración del control {code}",
+    "save": "Guardar declaración",
+    "cancel": "Cancelar",
+    "note": "Nota",
+    "evidenceUrl": "URL de evidencia (https)",
+    "openFindings": "Hallazgos abiertos"
   }
 }

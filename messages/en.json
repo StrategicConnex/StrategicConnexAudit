@@ -204,7 +204,8 @@
       "marketplace": "Marketplace",
       "settings": "Settings",
       "portfolio": "Portfolio",
-      "triage": "Triage"
+      "triage": "Triage",
+      "compliance": "ISO 27001 Compliance"
     },
     "hints": {
       "intelligence": "Intelligence: security threats and findings explained simply.",
@@ -843,5 +844,38 @@
     "progressCurrent": "Running: {step}",
     "progressAI": "Analyzing evidence with AI (may take 1-2 min)",
     "progressStarting": "Starting assessment…"
+  },
+  "compliance": {
+    "title": "ISO 27001 Compliance",
+    "subtitle": "Annex A 93 control status",
+    "percent": "Compliance",
+    "pendingNotice": "Controls without automated coverage require manual declaration.",
+    "status": {
+      "compliant": "Confirmed",
+      "declared": "Declared",
+      "non_compliant": "Non-compliant",
+      "not_applicable": "Not applicable",
+      "no_signal": "No signal"
+    },
+    "theme": {
+      "a5": "Organizational",
+      "a6": "People",
+      "a7": "Physical",
+      "a8": "Technological"
+    },
+    "filter": {
+      "all": "All",
+      "compliant": "Confirmed/Declared",
+      "non_compliant": "Non-compliant",
+      "no_signal": "No signal",
+      "not_applicable": "Not applicable"
+    },
+    "attest": "Declare",
+    "attestTitle": "Control declaration {code}",
+    "save": "Save declaration",
+    "cancel": "Cancel",
+    "note": "Note",
+    "evidenceUrl": "Evidence URL (https)",
+    "openFindings": "Open findings"
   }
 }

@@ -35,6 +35,10 @@ const ReportsTab = dynamic(() => import('./tabs/ReportsTab').then(mod => ({ defa
   loading: () => <TabSkeleton />,
 });
 
+const ComplianceTab = dynamic(() => import('./tabs/ComplianceTab').then(mod => ({ default: mod.ComplianceTab })), {
+  loading: () => <TabSkeleton />,
+});
+
 const SettingsTab = dynamic(() => import('./tabs/SettingsTab').then(mod => ({ default: mod.SettingsTab })), {
   loading: () => <TabSkeleton />,
 });
@@ -257,6 +261,10 @@ export function DashboardContainer({ initialProjects, dashboardData, userInitial
                 setActiveTab={(tab) => openTab(tab as DashboardTab)}
                 onNavigateToIntelligence={() => openTab('intelligence')}
               />
+            )}
+
+            {activeTab === 'compliance' && (
+              <ComplianceTab projectId={selectedProjectId} />
             )}
 
             {activeTab === 'settings' && (

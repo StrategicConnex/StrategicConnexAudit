@@ -577,3 +577,4 @@ export * from "./outbox";
 // code still references them; they are not active product features.
 // `projectMembers` was removed from the schema in migration 0052 and is not exported.
 export { projectInvitations, teamAuditLogs, projectRoleEnum } from "./teams";
+export * from "./compliance";

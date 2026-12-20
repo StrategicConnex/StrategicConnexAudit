@@ -19,6 +19,7 @@ import {
   Package,
   ListChecks,
   Gauge,
+  ClipboardCheck,
 } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -38,6 +39,7 @@ export type DashboardTab =
   | "performance"
   | "keywords"
   | "reports"
+  | "compliance"
   | "intelligence"
   | "monitoring"
   | "adversary"
@@ -244,6 +246,15 @@ export function DashboardSidebar({ activeTab, onTabChange, projectCount }: Dashb
             label={t("tabs.reports")}
             badge={<Badge variant="neutral">{t("audit")}</Badge>}
             onClick={() => onTabChange("reports")}
+          />
+
+          <NavButton
+            collapsed={collapsed}
+            tab="compliance"
+            activeTab={activeTab}
+            icon={<ClipboardCheck size={18} strokeWidth={2} />}
+            label={t("tabs.compliance")}
+            onClick={() => onTabChange("compliance")}
           />
         </NavSection>
 

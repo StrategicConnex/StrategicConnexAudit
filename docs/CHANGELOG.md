@@ -22,6 +22,10 @@ estado: Aprobado
 
 ---
 
+### ✅ 2026-12-20 - Compliance ISO 27001 (MVP): catálogo, motor honesto, API y tab
+
+- **ISO 27001 MVP**: catálogo completo de 93 controles del Anexo A (src/server/compliance/catalog/iso27001-annex-a.ts), motor puro de evaluación con reglas restrictivas anti-sobre-afirmación (ngine.ts), tabla compliance_attestations con RLS owner-only (migración idx 68 + manifest RLS), endpoints GET /api/compliance/iso27001/overview, POST /api/compliance/iso27001/attestation (solo admin owner) y GET /api/compliance/iso27001/evidence-pack (JSON adjunto con X-SHA256), tab compliance en el dashboard con i18n ES/EN, OpenAPI, tests unitarios y de integración, y docs/modules/compliance.md.
+
 ## Diciembre 2026 - Cierre de baches técnicos y CI
 
 ### ✅ 2026-12-20 - TD-20/21/24/28/29: CI verde, particiones, contexto Copilot server-side y 1 CTE

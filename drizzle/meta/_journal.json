@@ -477,6 +477,13 @@
       "when": 1793563200000,
       "tag": "2026-11-01_td29_tenant_fixture_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797780618537,
+      "tag": "2026-11-01_compliance_attestations",
+      "breakpoints": true
     }
   ]
 }
