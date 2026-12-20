@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { splitStatements } from "../../scripts/db/rls-inventory.mjs";
+import { runUptimePartitionHygiene } from "../../src/trigger/uptime-partition-hygiene";
 
 let pglite: PGlite;
 let d: ReturnType<typeof drizzle>;
@@ -165,5 +166,93 @@ describe("particionado de uptime_logs (Q4 6.1)", () => {
       sql`SELECT COUNT(*)::int AS n FROM uptime_logs_2026_10 WHERE checked_at = '2026-10-05T12:00:00Z'`,
     )) as unknown as { rows: Array<{ n: number }> };
     expect(copied.rows[0]?.n).toBe(1);
+  });
+});
+
+describe("higiene de particiones de uptime_logs (TD-21)", () => {
+  const execute = async (text: string): Promise<Array<Record<string, unknown>>> => {
+    const res = await pglite.query<Record<string, unknown>>(text);
+    return res.rows ?? [];
+  };
+
+  const partitionNames = async (): Promise<string[]> => {
+    const res = (await d.execute(
+      sql`SELECT c.relname FROM pg_inherits i
+          JOIN pg_class c ON c.oid = i.inhrelid
+          WHERE i.inhparent = 'uptime_logs'::regclass ORDER BY c.relname`,
+    )) as unknown as { rows: Array<{ relname: string }> };
+    return res.rows.map((r) => r.relname);
+  };
+
+  it("pre-crea N+1/N+2 (y N idempotente) y permite inserts en el horizonte", async () => {
+    const res = await runUptimePartitionHygiene(
+      execute,
+      new Date("2027-05-15T00:00:00Z"),
+    );
+    expect(res.ensured).toEqual([
+      "uptime_logs_2027_05",
+      "uptime_logs_2027_06",
+      "uptime_logs_2027_07",
+    ]);
+    // Corte 2027-04-01: las particiones sep-2026..feb-2027 aún no expiran.
+    expect(res.dropped).toEqual([]);
+
+    const names = await partitionNames();
+    expect(names).toContain("uptime_logs_2027_05");
+    expect(names).toContain("uptime_logs_2027_06");
+    expect(names).toContain("uptime_logs_2027_07");
+
+    const { rows: pj } = (await d.execute(
+      sql`INSERT INTO projects (name) VALUES ('p-higiene') RETURNING id`,
+    )) as unknown as { rows: Array<{ id: string }> };
+    await d.execute(
+      sql`INSERT INTO uptime_logs (project_id, is_up, checked_at)
+          VALUES (${pj[0]!.id}, true, '2027-06-10T12:00:00Z')`,
+    );
+    const inPart = (await d.execute(
+      sql`SELECT COUNT(*)::int AS n FROM uptime_logs_2027_06`,
+    )) as unknown as { rows: Array<{ n: number }> };
+    expect(inPart.rows[0]?.n).toBe(1);
+  });
+
+  it("idempotente: re-ejecutar el mismo tick no falla ni duplica particiones", async () => {
+    const before = await partitionNames();
+    const res = await runUptimePartitionHygiene(
+      execute,
+      new Date("2027-05-20T00:00:00Z"),
+    );
+    expect(res.ensured).toEqual([
+      "uptime_logs_2027_05",
+      "uptime_logs_2027_06",
+      "uptime_logs_2027_07",
+    ]);
+    expect(await partitionNames()).toEqual(before);
+  });
+
+  it("elimina las particiones con más de 13 meses y conserva las vigentes", async () => {
+    // now = 2028-06 => corte 2027-05-01; expiran las que terminan <= corte.
+    const res = await runUptimePartitionHygiene(
+      execute,
+      new Date("2028-06-15T00:00:00Z"),
+    );
+    expect(res.ensured).toEqual([
+      "uptime_logs_2028_06",
+      "uptime_logs_2028_07",
+      "uptime_logs_2028_08",
+    ]);
+    expect(res.dropped).toEqual([
+      "uptime_logs_2026_09",
+      "uptime_logs_2026_10",
+      "uptime_logs_2026_11",
+      "uptime_logs_2026_12",
+      "uptime_logs_2027_01",
+      "uptime_logs_2027_02",
+    ]);
+    const names = await partitionNames();
+    expect(names).not.toContain("uptime_logs_2026_09");
+    expect(names).not.toContain("uptime_logs_2027_02");
+    // 2027_05 termina 2027-06-01 > corte: se conserva.
+    expect(names).toContain("uptime_logs_2027_05");
+    expect(names).toContain("uptime_logs_2028_08");
   });
 });

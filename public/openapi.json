@@ -158,6 +158,9 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "429": {
             "$ref": "#/components/responses/RateLimit"
           },
@@ -209,6 +212,9 @@
                 "$ref": "#/components/headers/RateLimit-Reset"
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "429": {
             "$ref": "#/components/responses/RateLimit"
@@ -278,6 +284,9 @@
                 "$ref": "#/components/headers/RateLimit-Reset"
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"

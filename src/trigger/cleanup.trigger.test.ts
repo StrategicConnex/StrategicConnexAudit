@@ -14,11 +14,14 @@ interface ScheduleConfig {
     intelligenceRunEventsDeleted: number;
     intelligenceToolRunsDeleted: number;
     intelligenceUsageEventsDeleted: number;
+    partitionsEnsured: string[];
+    partitionsDropped: string[];
   }>;
 }
 
 const delWhere = vi.hoisted(() => vi.fn());
 const del = vi.hoisted(() => vi.fn());
+const exec = vi.hoisted(() => vi.fn());
 
 // Las 8 tablas que la task purga, en el orden en que las borra. Se declaran
 // hoisted para poder comparar las que recibe `db.delete`. Cada una lleva el
@@ -41,11 +44,11 @@ vi.mock("@trigger.dev/sdk", () => ({
   task: vi.fn((config: unknown) => config),
 }));
 
-vi.mock("@/shared/db", () => ({ db: { delete: del } }));
+vi.mock("@/shared/db", () => ({ db: { delete: del, execute: exec } }));
 
 vi.mock("@/shared/db/schemas", () => tables);
 
-vi.mock("drizzle-orm", () => ({ lt: vi.fn(() => ({})) }));
+vi.mock("drizzle-orm", () => ({ lt: vi.fn(() => ({})), sql: { raw: vi.fn((s: string) => s) } }));
 
 import { cleanupOldLogs } from "./cleanup.trigger";
 
@@ -55,6 +58,9 @@ describe("Trigger: cleanup-old-logs", () => {
   beforeEach(() => {
     del.mockReset();
     delWhere.mockReset();
+    exec.mockReset();
+    // Listado de particiones vacío; los CREATE/DROP devuelven filas vacías.
+    exec.mockResolvedValue({ rows: [] });
     del.mockImplementation(() => ({ where: delWhere }));
     delWhere.mockResolvedValue({ rowCount: 7 });
   });
@@ -89,6 +95,42 @@ describe("Trigger: cleanup-old-logs", () => {
     expect(result.intelligenceRunEventsDeleted).toBe(7);
     expect(result.intelligenceToolRunsDeleted).toBe(7);
     expect(result.intelligenceUsageEventsDeleted).toBe(7);
+  });
+
+  it("ejecuta la higiene de particiones TD-21 antes de las purgas", async () => {
+    exec.mockImplementation((text: string) =>
+      Promise.resolve({
+        rows: text.includes("pg_inherits")
+          ? [{ relname: "uptime_logs_2024_01" }]
+          : [],
+      }),
+    );
+    const result = await task.run();
+
+    expect(result.partitionsEnsured).toHaveLength(3);
+    expect(result.partitionsEnsured[0]).toMatch(/^uptime_logs_\d{4}_\d{2}$/);
+    expect(result.partitionsDropped).toEqual(["uptime_logs_2024_01"]);
+
+    const statements = exec.mock.calls.map((c) => String(c[0]));
+    expect(statements[0]).toContain("pg_inherits");
+    const creates = statements.filter((s) =>
+      s.startsWith("CREATE TABLE IF NOT EXISTS uptime_logs_"),
+    );
+    expect(creates).toHaveLength(3);
+    for (const c of creates) {
+      expect(c).toContain("PARTITION OF uptime_logs FOR VALUES FROM");
+    }
+    expect(statements).toContain("DROP TABLE IF EXISTS uptime_logs_2024_01");
+    // La higiene se ejecuta antes del primer DELETE.
+    expect(exec.mock.invocationCallOrder[0]).toBeLessThan(
+      del.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("si falla la higiene de particiones no purga y propaga el error", async () => {
+    exec.mockRejectedValue(new Error("partition boom"));
+    await expect(task.run()).rejects.toThrow("partition boom");
+    expect(del).not.toHaveBeenCalled();
   });
 
   it("si una purga falla → propaga el error (también en las 4 tablas P2-14)", async () => {

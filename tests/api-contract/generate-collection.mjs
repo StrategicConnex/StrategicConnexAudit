@@ -27,6 +27,20 @@ console.log('Loaded OpenAPI spec: ' + spec.info.title + ' v' + spec.info.version
 
 // ─── Test script generator ───────────────────────────────────────────────
 
+function resolveResponse(responses, response) {
+  if (response && typeof response.$ref === 'string' && response.$ref.startsWith('#/components/responses/')) {
+    var name = response.$ref.slice('#/components/responses/'.length);
+    return (spec.components && spec.components.responses && spec.components.responses[name]) || {};
+  }
+  return response || {};
+}
+
+function hasRateLimitHeaders(responses, response) {
+  var resolved = resolveResponse(responses, response);
+  var headers = resolved.headers || {};
+  return !!(headers['RateLimit-Limit'] || headers['RateLimit-Remaining'] || headers['RateLimit-Reset']);
+}
+
 function buildTestScript(method, path, responses) {
   const lines = [];
   const codes = Object.keys(responses);
@@ -38,36 +52,47 @@ function buildTestScript(method, path, responses) {
   lines.push('  pm.expect(pm.response.code).to.be.oneOf([' + codesList + ']);');
   lines.push('});');
 
-  // Rate limit headers (present on all responses)
-  lines.push('');
-  lines.push('// Rate limit headers');
-  lines.push('pm.test("Has RateLimit-Limit header", function() {');
-  lines.push('  pm.expect(pm.response.headers.get("RateLimit-Limit")).to.exist;');
-  lines.push('});');
-  lines.push('pm.test("Has RateLimit-Remaining header", function() {');
-  lines.push('  pm.expect(pm.response.headers.get("RateLimit-Remaining")).to.exist;');
-  lines.push('});');
-  lines.push('pm.test("Has RateLimit-Reset header", function() {');
-  lines.push('  pm.expect(pm.response.headers.get("RateLimit-Reset")).to.exist;');
-  lines.push('});');
+  // Rate limit headers: only asserted on responses that DOCUMENT them
+  // (200/201/429 of public/routed endpoints; a 401/400 no las promete).
+  const rateLimitedCodes = codes.filter(function(c) {
+    return hasRateLimitHeaders(responses, responses[c]);
+  });
+  if (rateLimitedCodes.length > 0) {
+    lines.push('');
+    lines.push('// Rate limit headers (only on documented responses)');
+    lines.push('var rateLimitedCodes = [' + rateLimitedCodes.map(function(c) { return "'" + c + "'"; }).join(', ') + '];');
+    lines.push('if (rateLimitedCodes.indexOf(String(pm.response.code)) !== -1) {');
+    lines.push('  pm.test("Has RateLimit-Limit header", function() {');
+    lines.push('    pm.expect(pm.response.headers.get("RateLimit-Limit")).to.exist;');
+    lines.push('  });');
+    lines.push('  pm.test("Has RateLimit-Remaining header", function() {');
+    lines.push('    pm.expect(pm.response.headers.get("RateLimit-Remaining")).to.exist;');
+    lines.push('  });');
+    lines.push('  pm.test("Has RateLimit-Reset header", function() {');
+    lines.push('    pm.expect(pm.response.headers.get("RateLimit-Reset")).to.exist;');
+    lines.push('  });');
+    lines.push('}');
+  }
 
-  // Schema validation: only required fields (optional fields are conditional)
+  // Schema validation: only required fields, only on the documented success code.
   const successCode = codes.find(function(c) { return c.startsWith('2'); });
   if (successCode) {
-    const respSpec = responses[successCode];
+    const respSpec = resolveResponse(responses, responses[successCode]);
     const ctype = respSpec && respSpec.content;
     if (ctype && ctype['application/json'] && ctype['application/json'].schema) {
       const schema = ctype['application/json'].schema;
       const requiredProps = schema.required || [];
       if (requiredProps.length > 0) {
         lines.push('');
-        lines.push('// JSON response: required fields only');
-        lines.push('pm.test("Response has all required top-level fields", function() {');
-        lines.push('  var body = pm.response.json();');
+        lines.push('// JSON response: required fields only (success response)');
+        lines.push('if (String(pm.response.code) === "' + successCode + '") {');
+        lines.push('  pm.test("Response has all required top-level fields", function() {');
+        lines.push('    var body = pm.response.json();');
         requiredProps.forEach(function(key) {
-          lines.push('  pm.expect(body).to.have.property("' + key + '");');
+          lines.push('    pm.expect(body).to.have.property("' + key + '");');
         });
-        lines.push('});');
+        lines.push('  });');
+        lines.push('}');
       }
     }
   }

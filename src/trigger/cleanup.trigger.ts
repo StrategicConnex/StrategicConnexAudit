@@ -3,7 +3,11 @@ import type { CronJobPayload } from "./cron-plan";
 import { db } from "@/shared/db";
 import { uptimeLogs, webVitalsLogs, heatmapSessions, securityAuditLogs } from "@/shared/db/schemas";
 import { appLogs, intelligenceRunEvents, intelligenceToolRuns, intelligenceUsageEvents } from "@/shared/db/schemas";
-import { lt } from "drizzle-orm";
+import { lt, sql } from "drizzle-orm";
+import {
+  runUptimePartitionHygiene,
+  type PartitionExecutor,
+} from "./uptime-partition-hygiene";
 
 export const cleanupOldLogs = task({
   id: "cleanup-old-logs",
@@ -23,6 +27,26 @@ export const cleanupOldLogs = task({
     yearAgo.setDate(yearAgo.getDate() - 365);
 
     try {
+      // TD-21: higiene de particiones de uptime_logs ANTES de purgar (mismo
+      // tick diario, sin cron nuevo). Pre-crea N/N+1/N+2 en UTC para que el
+      // routing de inserts nunca quede sin partición (fallo cerrado 23514) y
+      // elimina particiones con más de 13 meses de antigüedad.
+      const now = new Date();
+      const execute: PartitionExecutor = async (text) => {
+        const res = await db.execute(sql.raw(text));
+        const rows = (res as unknown as { rows?: Array<Record<string, unknown>> })
+          .rows;
+        return Array.isArray(rows) ? rows : [];
+      };
+      const partitionHygiene = await runUptimePartitionHygiene(execute, now);
+      console.log(
+        "[Cleanup] Particiones uptime_logs: aseguradas=%s, eliminadas=%s",
+        partitionHygiene.ensured.join(","),
+        partitionHygiene.dropped.length > 0
+          ? partitionHygiene.dropped.join(",")
+          : "ninguna",
+      );
+
       const deletedUptime = await db.delete(uptimeLogs)
         .where(lt(uptimeLogs.checkedAt, thirtyDaysAgo));
 
@@ -73,6 +97,8 @@ export const cleanupOldLogs = task({
         intelligenceRunEventsDeleted: deletedRunEvents.rowCount,
         intelligenceToolRunsDeleted: deletedToolRuns.rowCount,
         intelligenceUsageEventsDeleted: deletedUsageEvents.rowCount,
+        partitionsEnsured: partitionHygiene.ensured,
+        partitionsDropped: partitionHygiene.dropped,
         timestamp: new Date().toISOString(),
       };
     } catch (error) {

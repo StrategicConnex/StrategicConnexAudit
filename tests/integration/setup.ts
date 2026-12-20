@@ -21,10 +21,9 @@
  */
 
 import { randomUUID } from 'crypto';
-import { sql, inArray, eq } from 'drizzle-orm';
+import { sql, inArray } from 'drizzle-orm';
 import { directDb } from '@/shared/db';
 import { users, projects, subscriptionPlans } from '@/shared/db/schemas';
-import { withRLS } from '@/shared/db/rls';
 
 // Re-exports que los tests esperaban de este módulo y no existían.
 export { directDb } from '@/shared/db';
@@ -134,11 +133,11 @@ export async function cleanupIntegrationFixtures(): Promise<void> {
   await directDb
     .delete(users)
     .where(inArray(users.id, [fixtures.userAId, fixtures.userBId]));
-  // El plan se borra al final: los users ya no lo referencian (FK sin onDelete
-  // → NO ACTION exigiría esta orden).
-  await directDb
-    .delete(subscriptionPlans)
-    .where(eq(subscriptionPlans.id, fixtures.planId));
+  // El plan de test es un fixture compartido con id fijo: NO se borra aquí.
+  // Varios ficheros de integración corren en paralelo y cada uno crea su
+  // propio `fixtures`; si uno eliminara el plan mientras otro inserta sus
+  // users (FK users.plan_id → subscription_plans), el otro fallaría con
+  // 23503. Es una fila idempotente (`onConflictDoNothing`) e inocua entre runs.
 }
 
 console.log('📋 Integration arnés cargado (TD-29): fixtures reales + withRLS + directDb.');
