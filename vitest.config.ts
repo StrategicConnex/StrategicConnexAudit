@@ -45,12 +45,13 @@ export default defineConfig({
         'src/shared/db/test-rls.ts',
       ],
       thresholds: {
-        // Ratchet 2026-09-27: cobertura real 51.18/39.85/43.7/52.5 — umbrales
-        // justo por debajo para impedir regresión; subir 5 pts cada vez que se superen.
-        branches: 35,
-        functions: 39,
-        lines: 46,
-        statements: 45,
+        // Ratchet 2026-12-20 (TD-17): cobertura real CI 60.48 stmts / 49.53 branches
+        // / 54.42 funcs / 61.96 lines (run 50643981144); se suben +5 pts sobre el
+        // ratchet anterior (50/40/44/51) y se mantiene el margen para impedir regresión.
+        branches: 40,
+        functions: 44,
+        lines: 51,
+        statements: 50,
       },
     },
   },

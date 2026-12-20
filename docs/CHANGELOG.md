@@ -34,6 +34,7 @@ estado: Aprobado
 - **TD-21 RESUELTA**: higiene automática de particiones de `uptime_logs` en `src/trigger/uptime-partition-hygiene.ts` conectada a `cleanup-old-logs` (sin cron nuevo): pre-crea particiones UTC N/N+1/N+2 y elimina particiones `uptime_logs_YYYY_MM` de más de 13 meses; tests PGlite.
 - **TD-28 (a) RESUELTA**: `intelligence-context.ts` reescrito a un solo statement CTE bajo `withRLS` (misma semántica), reduciendo los roundtrips de contexto; (b) `scheduleAiUsage` con `after()`; (c) latencia objetivo pendiente de medición post-deploy.
 - **TD-20 y TD-29 RESUELTOS**: jobs `API Contract Test` (modo efímero local sin dependencia del owner) e `Integration (Postgres real)` verdes en CI.
+- **TD-17 RESUELTA**: umbrales de cobertura elevados +5 pts (lines 51 / branches 40 / functions 44 / statements 50) tras verificar cobertura real de CI 60.48/49.53/54.42/61.96 (run 50643981144); regresión bloqueada por itest --coverage.
 - **Tablero**: 29 deudas → 22 resueltas, 3 abiertas (TD-08, TD-17, TD-18), 1 bloqueada (TD-27) y 2 parciales (TD-23, TD-28).
 
 ---

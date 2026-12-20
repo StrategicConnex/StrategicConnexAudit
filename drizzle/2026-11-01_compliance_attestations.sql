@@ -16,11 +16,11 @@ CREATE TABLE IF NOT EXISTS "compliance_attestations" (
 );
 --> statement-breakpoint
 DO $$ BEGIN
-	ALTER TABLE "compliance_attestations" ADD CONSTRAINT "compliance_attestations_project_id_projects_id_fk" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade NO ACTION;
+	ALTER TABLE "compliance_attestations" ADD CONSTRAINT "compliance_attestations_project_id_projects_id_fk" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE CASCADE;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-	ALTER TABLE "compliance_attestations" ADD CONSTRAINT "compliance_attestations_asserted_by_users_id_fk" FOREIGN KEY ("asserted_by") REFERENCES "public"."users"("id") ON DELETE set null NO ACTION;
+	ALTER TABLE "compliance_attestations" ADD CONSTRAINT "compliance_attestations_asserted_by_users_id_fk" FOREIGN KEY ("asserted_by") REFERENCES "public"."users"("id") ON DELETE SET NULL;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "compliance_attestations_project_framework_control_unique" ON "compliance_attestations" ("project_id","framework_id","control_code");
