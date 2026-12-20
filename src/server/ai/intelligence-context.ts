@@ -1,6 +1,5 @@
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { withRLS } from "@/shared/db/rls";
-import { intelligenceFindings, intelligenceInvestigations, projects } from "@/shared/db/schemas";
 
 export interface IntelligenceContextIds {
   projectId?: string;
@@ -10,29 +9,40 @@ export interface IntelligenceContextIds {
 
 const RECENT_FINDINGS_DAYS = 7;
 const MAX_RECENT_FINDINGS = 25;
-const FINDING_COLUMNS = {
-  id: true,
-  investigationId: true,
-  severity: true,
-  title: true,
-  description: true,
-  recommendation: true,
-  evidence: true,
-  affectedAsset: true,
-  createdAt: true,
-} as const;
+
+interface ContextPayload {
+  project?: { id: string; name: string; domain: string } | null;
+  investigation?: {
+    id: string;
+    target: string;
+    targetType: string;
+    status: string;
+    score: number | null;
+    summary: string | null;
+  } | null;
+  selectedFinding?: Record<string, unknown> | null;
+  findings?: Array<Record<string, unknown>>;
+}
 
 /**
  * Resolve client-provided resource IDs under the authenticated user's RLS scope.
  * A null result intentionally conflates missing and inaccessible resources.
+ *
+ * TD-28: toda la carga (proyecto, investigación opcional, hallazgo opcional y
+ * hallazgos recientes) viaja en UN statement con CTEs. Antes eran 3-4
+ * roundtrips secuenciales dentro de `withRLS` (cada uno ~250 ms desde Vercel);
+ * ahora la transacción son 4 roundtrips fijos: BEGIN, set_config+role, este
+ * CTE y COMMIT. Las condiciones de autorización son idénticas a las queries
+ * Drizzle anteriores: el proyecto debe estar activo; si se pide investigación
+ * o hallazgo deben existir dentro del proyecto (y de la investigación).
  */
 export async function loadIntelligenceCopilotContext(
   userId: string,
   ids: IntelligenceContextIds,
 ): Promise<Record<string, unknown> | null> {
   const projectId = ids.projectId;
-  const investigationId = ids.investigationId;
-  const findingId = ids.findingId;
+  const investigationId = ids.investigationId ?? null;
+  const findingId = ids.findingId ?? null;
   if (!projectId) {
     if (investigationId || findingId) return null;
     return {
@@ -43,85 +53,74 @@ export async function loadIntelligenceCopilotContext(
     };
   }
 
+  const since = new Date(Date.now() - RECENT_FINDINGS_DAYS * 24 * 60 * 60 * 1000);
+
   return withRLS(userId, async (tx) => {
-    const project = await tx.query.projects.findFirst({
-      where: and(
-        eq(projects.id, projectId),
-        isNull(projects.deletedAt),
-        eq(projects.isDeleted, false),
-        eq(projects.isHidden, false),
+    const result = await tx.execute(sql`
+      WITH proj AS (
+        SELECT id, name, domain
+        FROM projects
+        WHERE id = ${projectId}
+          AND deleted_at IS NULL
+          AND is_deleted = false
+          AND is_hidden = false
       ),
-      columns: { id: true, name: true, domain: true },
-    });
+      inv AS (
+        SELECT id, target, target_type AS "targetType", status, score, summary
+        FROM intelligence_investigations
+        WHERE ${investigationId}::uuid IS NOT NULL
+          AND id = ${investigationId}::uuid
+          AND project_id = (SELECT id FROM proj)
+      ),
+      sel AS (
+        SELECT id, investigation_id AS "investigationId", severity, title,
+               description, recommendation, evidence,
+               affected_asset AS "affectedAsset", created_at AS "createdAt"
+        FROM intelligence_findings
+        WHERE ${findingId}::uuid IS NOT NULL
+          AND id = ${findingId}::uuid
+          AND project_id = (SELECT id FROM proj)
+          AND (${investigationId}::uuid IS NULL OR investigation_id = ${investigationId}::uuid)
+      )
+      SELECT jsonb_build_object(
+        'project', (SELECT to_jsonb(proj) FROM proj),
+        'investigation', (SELECT to_jsonb(inv) FROM inv),
+        'selectedFinding', (SELECT to_jsonb(sel) FROM sel),
+        'findings', COALESCE((
+          SELECT jsonb_agg(to_jsonb(f) ORDER BY f."createdAt" DESC)
+          FROM (
+            SELECT id, investigation_id AS "investigationId", severity, title,
+                   description, recommendation, evidence,
+                   affected_asset AS "affectedAsset", created_at AS "createdAt"
+            FROM intelligence_findings
+            WHERE project_id = (SELECT id FROM proj)
+              AND created_at >= ${since}
+              AND (${investigationId}::uuid IS NULL OR investigation_id = ${investigationId}::uuid)
+            ORDER BY created_at DESC
+            LIMIT ${MAX_RECENT_FINDINGS}
+          ) f
+        ), '[]'::jsonb)
+      ) AS data
+    `);
 
-    if (!project) return null;
+    const rows = (
+      result as unknown as { rows?: Array<{ data?: ContextPayload }> }
+    ).rows;
+    const data = rows?.[0]?.data;
 
-    let investigation: {
-      id: string;
-      target: string;
-      targetType: string;
-      status: string;
-      score: number | null;
-      summary: string | null;
-    } | null = null;
+    // Sin proyecto activo (o inaccesible bajo RLS): no encontrado.
+    if (!data?.project) return null;
+    // Investigación solicitada ausente/ajena (o de otro proyecto).
+    if (investigationId && !data.investigation) return null;
+    // Hallazgo solicitado ausente/ajeno (o de otra investigación).
+    if (findingId && !data.selectedFinding) return null;
 
-    if (investigationId) {
-      investigation = (await tx.query.intelligenceInvestigations.findFirst({
-        where: and(
-          eq(intelligenceInvestigations.id, investigationId),
-          eq(intelligenceInvestigations.projectId, projectId),
-        ),
-        columns: {
-          id: true,
-          target: true,
-          targetType: true,
-          status: true,
-          score: true,
-          summary: true,
-        },
-      })) ?? null;
-
-      if (!investigation) return null;
-    }
-
-    // `/finding <id>`: se autoriza el hallazgo concreto dentro del proyecto
-    // (y de la investigación, si se indicó). No se limita a la ventana de 7
-    // días: el usuario puede pedir analizar un hallazgo antiguo accesible.
-    const selectedFinding = findingId
-      ? await tx.query.intelligenceFindings.findFirst({
-          where: and(
-            eq(intelligenceFindings.id, findingId),
-            eq(intelligenceFindings.projectId, projectId),
-            ...(investigationId
-              ? [eq(intelligenceFindings.investigationId, investigationId)]
-              : []),
-          ),
-          columns: FINDING_COLUMNS,
-        })
-      : undefined;
-
-    if (findingId && !selectedFinding) return null;
-
-    const since = new Date(Date.now() - RECENT_FINDINGS_DAYS * 24 * 60 * 60 * 1000);
-    const findingConditions = [
-      eq(intelligenceFindings.projectId, projectId),
-      gte(intelligenceFindings.createdAt, since),
-      ...(investigationId
-        ? [eq(intelligenceFindings.investigationId, investigationId)]
-        : []),
-    ];
-    const findings = await tx.query.intelligenceFindings.findMany({
-      where: and(...findingConditions),
-      orderBy: [desc(intelligenceFindings.createdAt)],
-      limit: MAX_RECENT_FINDINGS,
-      columns: FINDING_COLUMNS,
-    });
-
-    return {
-      project,
-      investigation,
-      findings,
-      ...(selectedFinding ? { selectedFinding } : {}),
+    const context: Record<string, unknown> = {
+      project: data.project,
+      investigation: data.investigation ?? null,
+      findings: Array.isArray(data.findings) ? data.findings : [],
     };
+    if (data.selectedFinding) context.selectedFinding = data.selectedFinding;
+    return context;
   });
 }

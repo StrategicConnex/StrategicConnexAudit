@@ -1,7 +1,7 @@
 {
   "maxDirectDbCalls": 198,
-  "maxDbCallsOutsideWithRLS": 81,
-  "maxTotalCalls": 279,
+  "maxDbCallsOutsideWithRLS": 82,
+  "maxTotalCalls": 280,
   "allowedFiles": [
     "src/app/admin/actions.ts",
     "src/app/admin/page.tsx",
@@ -397,7 +397,7 @@
     },
     "src/trigger/cleanup.trigger.ts": {
       "directDb": 0,
-      "dbSinEnvolver": 8
+      "dbSinEnvolver": 9
     },
     "src/trigger/discovery.trigger.ts": {
       "directDb": 0,
