@@ -484,6 +484,13 @@
       "when": 1797780618537,
       "tag": "2026-11-01_compliance_attestations",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797781881737,
+      "tag": "2026-12-20_compliance_attestations_least_privilege",
+      "breakpoints": true
     }
   ]
 }
