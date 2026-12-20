@@ -66,6 +66,15 @@ describe("compliance_attestations RLS", () => {
           controlCode: "A.5.1",
           status: "compliant",
           note: "primera",
+        });
+      await tx
+        .insert(complianceAttestations)
+        .values({
+          projectId: fixtures.userAProjectId,
+          frameworkId: ISO27001_ANNEX_A.id,
+          controlCode: "A.5.1",
+          status: "compliant",
+          note: "segunda",
         })
         .onConflictDoUpdate({
           target: [

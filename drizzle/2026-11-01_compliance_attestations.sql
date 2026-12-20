@@ -33,6 +33,8 @@ GRANT USAGE ON SCHEMA public TO authenticated, anon, service_role;
 --> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "compliance_attestations" TO authenticated, service_role;
 --> statement-breakpoint
+REVOKE DELETE, TRIGGER, REFERENCES ON public.compliance_attestations FROM authenticated;
+--> statement-breakpoint
 DROP POLICY IF EXISTS "compliance_attestations_select_owner" ON "compliance_attestations";
 CREATE POLICY "compliance_attestations_select_owner" ON "compliance_attestations" FOR SELECT TO authenticated USING (public.user_has_project_access(project_id));
 --> statement-breakpoint
