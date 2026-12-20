@@ -258,7 +258,7 @@ function toDxf(svg) {
 
   /* capas y grosores usados */
   const layers = new Map();
-  const useLayer = (color, sw) => {
+  const registerLayer = (color, sw) => {
     const [name, aci] = layerFor(color);
     const prev = layers.get(name);
     const w = lw(sw);
@@ -314,13 +314,13 @@ function toDxf(svg) {
       // relleno (los `url(#...)` son tramas: no se exportan)
       if (isPaint(e.a.fill)) {
         const faint = op < 0.2;
-        const lname = faint ? "SHADE" : useLayer(e.a.fill, 0);
+        const lname = faint ? "SHADE" : registerLayer(e.a.fill, 0);
         if (faint) layers.set("SHADE", layers.get("SHADE") ?? { aci: 253, lw: 0 });
         const col = faint ? 253 : (LAYER_OF[colorKey(e.a.fill)] ?? ["", 7])[1];
         solid(lname, rx, ry, rx + rw, ry + rh, col);
       }
       if (isPaint(e.a.stroke) && Number(e.a["stroke-width"] || 0) > 0) {
-        const lname = useLayer(e.a.stroke, e.a["stroke-width"]);
+        const lname = registerLayer(e.a.stroke, e.a["stroke-width"]);
         const lt = e.a["stroke-dasharray"] ? "DASHED" : null;
         polyline(
           lname,
@@ -336,7 +336,7 @@ function toDxf(svg) {
       }
     } else if (e.type === "line") {
       const a = e.a;
-      const lname = useLayer(a.stroke, a["stroke-width"]);
+      const lname = registerLayer(a.stroke, a["stroke-width"]);
       push(
         "0", "LINE",
         "100", "AcDbEntity",
@@ -349,7 +349,7 @@ function toDxf(svg) {
     } else if (e.type === "path") {
       const a = e.a;
       if (!isPaint(a.stroke)) continue;
-      const lname = useLayer(a.stroke, a["stroke-width"]);
+      const lname = registerLayer(a.stroke, a["stroke-width"]);
       const lt = a["stroke-dasharray"] ? "DASHED" : null;
       for (const s of e.subs) polyline(lname, s.pts, s.closed, lt);
 
@@ -390,7 +390,7 @@ function toDxf(svg) {
       }
     } else if (e.type === "ellipse") {
       const a = e.a;
-      const lname = useLayer(a.stroke, a["stroke-width"]);
+      const lname = registerLayer(a.stroke, a["stroke-width"]);
       const rx = +a.rx;
       const ry = +a.ry;
       push(
@@ -411,7 +411,7 @@ function toDxf(svg) {
       const size = parseFloat(s["font-size"] || 26);
       const anchor = s["text-anchor"] || "start";
       const color = s.fill || "#15160f";
-      const lname = useLayer(color, 0);
+      const lname = registerLayer(color, 0);
       const h = num(Math.max(0.0001, size / 10));
 
       let rot = 0;

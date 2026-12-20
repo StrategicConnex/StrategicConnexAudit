@@ -439,6 +439,12 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/scaudit_test?sslmode=disable
       DIRECT_URL: postgresql://postgres:postgres@localhost:5432/scaudit_test?sslmode=disable
       NEXT_PUBLIC_SUPABASE_URL: https://qwebfomwtwxxbkxbrrwm.supabase.co
+      # `src/instrumentation.ts` ejecuta validateEnvSoft() al arrancar el
+      # servidor: sin estas dos requeridas `pnpm start` aborta con ZodError y
+      # Newman recibe 500 en todos los endpoints. Mismos placeholders que el
+      # job `e2e` (no son secretos: la BD y Supabase son efímeros/stubs).
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_ci_placeholder' }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || 'sk-or-ci-placeholder' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

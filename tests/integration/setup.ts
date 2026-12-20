@@ -21,9 +21,9 @@
  */
 
 import { randomUUID } from 'crypto';
-import { sql, inArray } from 'drizzle-orm';
+import { sql, inArray, eq } from 'drizzle-orm';
 import { directDb } from '@/shared/db';
-import { users, projects } from '@/shared/db/schemas';
+import { users, projects, subscriptionPlans } from '@/shared/db/schemas';
 import { withRLS } from '@/shared/db/rls';
 
 // Re-exports que los tests esperaban de este módulo y no existían.
@@ -35,6 +35,10 @@ export { eq, sql } from 'drizzle-orm';
 export interface IntegrationFixtures {
   userAId: string;
   userBId: string;
+  /** Plan de test con límites altos (el trigger `check_project_quota` de 0002
+   *  toma `users.plan_id → subscription_plans.max_projects`; sin plan el
+   *  fail-safe limita a 1 proyecto y rompe los CRUD de fixtures). */
+  planId: string;
   /** Proyecto único propiedad de userA; usado como ancla por todos los tests. */
   userAProjectId: string;
 }
@@ -68,9 +72,26 @@ export async function seedIntegrationFixtures(): Promise<IntegrationFixtures> {
     fixtures = {
       userAId: randomUUID(),
       userBId: randomUUID(),
+      // id fijo e idempotente (uuid v4-shaped) para onConflictDoNothing.
+      planId: '00000000-0000-4000-8000-0000000000c9',
       userAProjectId: randomUUID(),
     };
   }
+  // 1) Plan de test: límites generosos para que los triggers de cuota de 0002
+  //    (proyectos y audits/mes) no interfiieran con las inserciones de los
+  //    tests. La BD de test sigue fiel a producción (triggers activos).
+  await directDb
+    .insert(subscriptionPlans)
+    .values({
+      id: fixtures.planId,
+      name: 'TD-29 Test Unlimited',
+      maxProjects: 100,
+      maxKeywords: 10000,
+      maxBacklinkChecks: 10000,
+      crawlLimitMonthly: 10000,
+      features: {},
+    })
+    .onConflictDoNothing();
   await directDb
     .insert(users)
     .values([
@@ -78,11 +99,13 @@ export async function seedIntegrationFixtures(): Promise<IntegrationFixtures> {
         id: fixtures.userAId,
         email: `td29-a-${fixtures.userAId}@team.test`,
         fullName: 'TD-29 Fixture A',
+        planId: fixtures.planId,
       },
       {
         id: fixtures.userBId,
         email: `td29-b-${fixtures.userBId}@team.test`,
         fullName: 'TD-29 Fixture B',
+        planId: fixtures.planId,
       },
     ])
     .onConflictDoNothing();
@@ -111,6 +134,11 @@ export async function cleanupIntegrationFixtures(): Promise<void> {
   await directDb
     .delete(users)
     .where(inArray(users.id, [fixtures.userAId, fixtures.userBId]));
+  // El plan se borra al final: los users ya no lo referencian (FK sin onDelete
+  // → NO ACTION exigiría esta orden).
+  await directDb
+    .delete(subscriptionPlans)
+    .where(eq(subscriptionPlans.id, fixtures.planId));
 }
 
 console.log('📋 Integration arnés cargado (TD-29): fixtures reales + withRLS + directDb.');

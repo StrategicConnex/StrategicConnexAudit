@@ -183,9 +183,16 @@ describe("P0.2 — UPDATE de inteligencia bajo RLS (Postgres real)", { timeout: 
       );
       const update = rows.filter((r) => r.cmd === "UPDATE").map((r) => r.policyname);
       expect(update).toEqual([`${tabla}_update_member_or_owner`]);
-      // Sigue habiendo exactamente las policies previas + la nueva.
+      // Sigue habiendo exactamente las policies previas + la nueva. Desde
+      // TD-29 (2026-11-01, migración idx 67) intelligence_findings además
+      // tiene su DELETE owner-only; intelligence_assets no la recibe.
       expect(rows.map((r) => r.policyname).sort()).toEqual(
-        [`${tabla}_insert_member_or_owner`, `${tabla}_select_member_or_owner`, `${tabla}_update_member_or_owner`].sort(),
+        [
+          `${tabla}_insert_member_or_owner`,
+          `${tabla}_select_member_or_owner`,
+          `${tabla}_update_member_or_owner`,
+          ...(tabla === "intelligence_findings" ? ["intelligence_findings_delete_owner"] : []),
+        ].sort(),
       );
     }
   });

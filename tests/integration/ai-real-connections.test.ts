@@ -152,7 +152,9 @@ describe("AI — inventario de configuración (sin red)", () => {
     expect(tracked).toBe("");
   });
 
-  it("el reporte conoce las claves presentes (sólo presencia, nunca el valor)", () => {
+  it.skipIf(
+    !["OPENROUTER_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY"].some(hasKey),
+  )("el reporte conoce las claves presentes (sólo presencia, nunca el valor)", () => {
     const present = ["OPENROUTER_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY"].filter(hasKey);
     // Se imprime únicamente el nombre: el valor jamás llega a un log ni a un test.
     console.log(`[ai-real] claves presentes: ${present.join(", ") || "(ninguna)"}`);
