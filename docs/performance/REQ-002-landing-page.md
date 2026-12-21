@@ -141,6 +141,29 @@ empieza a discriminar desde este deploy, no antes.
 
 **REQ-002 sigue ABIERTO**: el DoD pide tres días distintos y `mobile` no cumple.
 
+### Línea base G-1 — 2026-12-21 (medición parcial, no cierra el gate)
+
+Segunda jornada de medición con el mismo arnés (`lcp-diag.mjs`, `LCP_RUNS=3`
+por perfil) contra la build desplegada en `https://scaudit.vercel.app/`. Filas
+verificadas en `web_vitals_logs` (`synthetic=true`, `syntheticProfile` presente,
+ruta `/`, `recorded_at` del 2026-12-21): 3 por perfil.
+
+| Perfil | LCP por corrida | p75 (máx. con n=3) | ¿< 2 500 ms? |
+|--------|-----------------|--------------------|--------------|
+| `desktop` | 2 508 · 884 · 1 004 ms | **2 508 ms** | ❌ +8 ms |
+| `mobile` | 2 692 · 1 844 · 2 240 ms | **2 692 ms** | ❌ +192 ms |
+
+La medición móvil de la traza LoAF del 2026-12-20 (p75 2 216 ms, n=10, otro
+arnés) **no se puede promediar ni sustituir** a esta corrida: el DoD exige el
+mismo protocolo en días distintos. Con n=3 la dispersión vuelve a dominar
+(884–2 508 ms en escritorio; 1 844–2 692 ms en móvil), igual que en el Paso 1.
+
+**Estado del gate: ABIERTO.** Hoy ninguno de los dos perfiles está en verde;
+aunque lo estuvieran, harían falta dos jornadas consecutivas adicionales. La
+consulta G-2 ejecutada tras la corrida confirma que `/` sigue con **n=0 sesiones
+reales** en 7 días (solo 3 rutas `/disclaimer?redirect=…` con n=1, y 27 filas /
+8 sesiones reales en total), así que G-2 permanece como "muestra insuficiente".
+
 ### Diagnóstico de causa raíz — Paso 1 (2026-10-30)
 
 Objetivo: explicar por qué el LCP móvil (3 352 ms p75) duplica al de escritorio
@@ -290,8 +313,10 @@ Desde que existe el attribution build (27-oct) **ninguna** sesión supera 4 276 
 n=3 para hoy exige prudencia: mismo host, escritorio, AR, sin throttling. No es evidencia
 suficiente para declarar mejora; sí para descartar la regresión de telemetría.
 
-**Estado del gate: ABIERTO con gate v2 — día 1 de 3 medido: `desktop` 2 164 ms ✅ /
-`mobile` 3 352 ms ❌ (ver "Línea base G-1" arriba).** La razón ya no es "esperar a que vuelva a
+**Estado del gate: ABIERTO con gate v2 — jornadas medidas: 2026-10-30 (`desktop`
+2 164 ms ✅ / `mobile` 3 352 ms ❌) y 2026-12-21 (`desktop` 2 508 ms ❌ / `mobile`
+2 692 ms ❌); no son consecutivas, así que la serie de 3 días distintos está
+reiniciada (ver "Línea base G-1" arriba).** La razón ya no es "esperar a que vuelva a
 llegar tráfico": es que el tráfico de campo **no existe** (0 sesiones reales de `/`,
 0 valores de LCP en `/login`), así que el cierre se decide con G-1 —medición
 sintética reproducible bajo perfil declarado— y G-2 queda como corroboración cuando

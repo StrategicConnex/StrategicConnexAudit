@@ -4,7 +4,7 @@ title: Changelog
 nav_order: 6
 permalink: /docs/changelog
 version: 1.3
-fecha: 2026-12-20
+fecha: 2026-12-21
 autor: Equipo SCAUDIT
 estado: Aprobado
 ---
@@ -21,6 +21,12 @@ estado: Aprobado
 </details>
 
 ---
+
+### 📊 2026-12-21 - TD-28(c) medido, TD-08 inventariado y REQ-002 G-1 parcial
+
+- **TD-28 (c) — medición completada, objetivo no alcanzado**: `chat-ttft-measure.mjs` contra producción con n=10, preguntas únicas y 0/10 aciertos de caché → TTFT cliente p50 **3 100 ms** (2 782–7 997); pre-router p50 1 286 ms (ctx 1 168, quota 117), router 509 ms, no atribuido 1 367 ms. El CTE único de TD-28(a) reduce ctx de 1 492 → 1 168 ms (-22 %), pero el objetivo ≤1 500 ms sigue sin cumplirse. No se marca resuelta: el recorte restante depende de decisiones de infraestructura/región, no de un cambio de código local.
+- **TD-08 — inventario real**: el registro afirmaba 12 snapshots ausentes; verificación `2026-12-21`: 70 entradas en `_journal.json` vs 10 snapshots presentes → 60 ausentes. No bloquea CI (`drizzle-kit check`, `migrate` y guards verdes); el `DIRECT_URL` disponible apunta al mismo proyecto Supabase y no aporta los estados históricos del esquema.
+- **REQ-002 G-1 — jornada parcial (no cierra)**: `lcp-diag.mjs`, n=3 por perfil contra producción, filas `synthetic` verificadas en BD: `desktop` 2 508/884/1 004 ms y `mobile` 2 692/1 844/2 240 ms. p75 (máx. con n=3) 2 508 ms y 2 692 ms: ambos perfiles en rojo; las jornadas medidas (2026-10-30 y 2026-12-21) no son consecutivas, así que la serie de 3 días se reinicia. G-2 sigue con n=0 sesiones reales en `/` (27 filas / 8 sesiones reales en otras rutas en 7 d).
 
 ### ✅ 2026-12-20 - Compliance ISO 27001 (MVP): catálogo, motor honesto, API y tab
 
