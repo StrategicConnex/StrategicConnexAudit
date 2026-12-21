@@ -168,6 +168,42 @@ requisito para optimizar ya no es un cambio de código sino **reducir el ruido**
 n ≥ 10 por configuración y una traza temporal (no un sampling profiler) del intervalo
 TTFB → LCP.
 
+### Diagnóstico de causa raíz — Paso 2 (2026-12-20, traza temporal n=10)
+
+Se ejecutó `scripts/e2e/lcp-trace.mjs` (LoAF + CDP `Performance.getMetrics`, sin
+sampling profiler) contra producción (`https://scaudit.vercel.app/`), perfil
+`mobile` (CPU 4× + Slow 4G 150 ms RTT / 1,6 Mbps + viewport 412×915), `n=10`
+corridas con sesión real y cookies forjadas (mismo patrón que `lcp-diag.mjs`).
+Las filas RUM quedan marcadas `synthetic`/`syntheticProfile=mobile` (TD-25).
+
+| Métrica (n=10, mobile, 2026-12-20) | Valor |
+|---|---|
+| LCP p50 / p75 / min-max | 2 088 ms / **2 216 ms** / 1 856-3 168 ms |
+| FCP (rango) | 1 616-2 216 ms |
+| TTFB (rango) | 321-437 ms |
+| LoAF antes del LCP | 1-4 entradas (típicamente 2-4) |
+| Long tasks antes del LCP | 1-3 |
+
+**Lectura de la traza (LoAF, antes del LCP):** en las 10 corridas aparece un LoAF
+dominante que arranca ~450-750 ms y dura ~1 072-1 603 ms, con `renderStart`/`style`
+~1 394-1 601 ms y `blockingDuration` ~159-602 ms. Los scripts dentro de ese LoAF
+son pequeños (p. ej. chunks `turbopack-*.js`/chunks Next 7-39 ms, callbacks
+`$RV`/`PerformanceObserverCallback` 5-9 ms, y scripts clásicos del documento
+~5-32 ms); el coste visible está en el trabajo de script+render/style/layout del
+frame largo (hidratación/arranque), no en descarga de recursos ni en TTFB. Las
+fuentes terminan entre ~1 589-2 339 ms (cercanas al LCP en algunos runs), pero el
+Paso 1 ya descartó las webfonts como causa por A/B (control vs `.woff2` bloqueadas
+sin mejora). TTFB se mantiene estable (321-437 ms), coherente con Paso 1.
+
+**Conclusión Paso 2 (evidencia, no cierre de gate):** la atribución móvil queda
+acotada con traza temporal n=10: el LCP móvil está dominado por trabajo de main
+thread durante el arranque/hidratación (LoAF largo de render/script) bajo CPU 4×;
+no por TTFB, no por JS bloqueante de parser y no por descarga de fuentes. El p75
+sintético móvil de esta corrida fue **2 216 ms** (< 2 500 ms) en 1 día, pero
+REQ-002 exige 3 corridas en días distintos y ambos perfiles para cerrar G-1; por
+tanto **REQ-002 sigue ABIERTO** y la mejora/optimización queda como trabajo de
+producto (reducir coste de hidratación/render), no como bache de atribución.
+
 ### Consulta G-2 (campo, sin sintéticas)
 
 ```sql
