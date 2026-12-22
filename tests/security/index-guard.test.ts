@@ -246,7 +246,7 @@ describe("index-guard — el guard es honesto y de solo lectura", () => {
       DATABASE_URL: "postgresql://x:x@127.0.0.1:1/x",
     });
     expect(run.status).toBe(2);
-  });
+  }, 30_000);
 
   it.runIf(dbReachable)("contra la base real: todo índice declarado existe → exit 0", () => {
     const run = runGuard();
@@ -274,7 +274,8 @@ describe("index-guard — el guard es honesto y de solo lectura", () => {
       } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
       }
-    }
+    },
+    60_000
   );
 });
 

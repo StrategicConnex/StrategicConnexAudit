@@ -198,7 +198,7 @@ async function dbTables(client) {
 // ── 3. Comparación ─────────────────────────────────────────────────────
 const { fks: declared, unresolved } = declaredForeignKeys();
 
-const client = new pg.Client(connectionFor(dbUrl));
+const client = new pg.Client({ ...connectionFor(dbUrl), connectionTimeoutMillis: 8000 });
 let real = [];
 let tables = new Set();
 try {

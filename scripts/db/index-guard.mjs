@@ -92,7 +92,7 @@ try {
 
 /* ── medición (solo lectura) ───────────────────────────────────────────── */
 async function measureIndexNames() {
-  const client = new pg.Client(connectionFor(dbUrl));
+  const client = new pg.Client({ ...connectionFor(dbUrl), connectionTimeoutMillis: 8000 });
   await client.connect();
   try {
     // Sólo índices NO primarios: el de la PK lo crea Postgres con la tabla y

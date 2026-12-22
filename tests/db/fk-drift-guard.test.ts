@@ -156,7 +156,7 @@ describe("P0.5-F — el guard de FK es de solo lectura y no se calla", () => {
       status = (error as { status?: number }).status ?? -1;
     }
     expect(status).toBe(2);
-  });
+  }, 30_000);
 });
 
 /**

@@ -15,6 +15,15 @@ vi.mock("./server/observability/app-logs-sink", () => ({
   captureRequestError: vi.fn().mockResolvedValue(undefined),
 }));
 
+// Sentry real (Sentry.init) es pesado y no es lo que este test verifica: se
+// sustituye por un mock inerte para que register() sea rápido y determinista
+// incluso bajo carga de la suite completa (evita timeouts flaky).
+vi.mock("@sentry/nextjs", () => ({
+  init: vi.fn(),
+  captureRequestError: vi.fn(),
+  captureException: vi.fn(),
+}));
+
 const REQUIRED_VALID = {
   DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
   DIRECT_URL: "postgresql://user:pass@localhost:5432/db",
