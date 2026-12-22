@@ -4,7 +4,7 @@ title: Changelog
 nav_order: 6
 permalink: /docs/changelog
 version: 1.3
-fecha: 2026-12-21
+fecha: 2026-12-22
 autor: Equipo SCAUDIT
 estado: Aprobado
 ---
@@ -21,6 +21,12 @@ estado: Aprobado
 </details>
 
 ---
+
+### 🔎 2026-12-22 - TD-27: auditoría real + sesión n=20 de citas (gate no cumplido)
+
+- **Precondición satisfecha sin fixture**: auditoría real del producto (`POST /api/intelligence`) sobre el dominio del owner `strategicconnex.com.ar` en el proyecto de smoke `7b22380b-0325-4a83-b60f-67e90e37610e` → investigación `f621124a-0f74-4dd4-8910-e328f7912bff` (score 25, 16 hallazgos: 1 `critical` DMARC ausente, 2 `high`, 1 `medium`, 1 `low`, 11 `info`). Ya existe un hallazgo `critical` real ≤ 7 d visible por RLS para la cuenta de smoke.
+- **Sesión n=20 turnos streamed** con `intelligenceContext { projectId }` (20 preguntas únicas, gap 13 s): 20/20 HTTP 200, 0 aciertos de caché, **15/20 respuestas con ≥ 1 cita real verificada** (15 ids distintos, todos en BD; incluye el `critical`), `unverifiedCount` 0 en 18/20 y **1 en 2/20** (turnos #1 y #14, ambos servidos por `openrouter/free`; los 17 de `groq:openai/gpt-oss-120b` dieron 0). 2 eventos nuevos `chat.citation.unverified` en `app_logs` (02:11:12Z, 02:17:37Z).
+- **Estado TD-27**: pasa de BLOQUEADA (owner) a **ABIERTA**; falta (a) 0 marcadores no verificados (adherencia del modelo, el prompt ya lo prohíbe), (b) repetir n ≥ 20 con `unverifiedCount == 0`, (c) ventana de 24 h de `app_logs` limpia. Registro actualizado: 24 resueltas, 3 abiertas (TD-08/TD-18/TD-27), 2 parciales (TD-23/TD-28).
 
 ### 📊 2026-12-21 - TD-28(c) medido, TD-08 inventariado y REQ-002 G-1 parcial
 
