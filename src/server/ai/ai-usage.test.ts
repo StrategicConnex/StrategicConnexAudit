@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { recordAiUsage, scheduleAiUsage, assertAiQuota } from "./ai-usage";
 import { checkAiDailyQuota } from "@/shared/lib/ratelimit";
 

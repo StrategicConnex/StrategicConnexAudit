@@ -20,7 +20,6 @@ import { join, relative, resolve, dirname, normalize } from "node:path";
 
 const ROOT = resolve(process.cwd());
 const SRC = join(ROOT, "src");
-const VERBOSE = process.argv.includes("--verbose");
 
 const NEXT_CONVENTION = new Set([
   "page", "layout", "route", "loading", "error", "not-found", "template",

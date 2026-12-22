@@ -29,8 +29,6 @@ function walk(dir, out = []) {
   return out;
 }
 
-const rel = (root, p) => path.relative(root, p).split(path.sep).join("/");
-
 /** Cuenta coincidencias de un patrón global sobre un texto. */
 function count(text, re) {
   return (text.match(re) || []).length;

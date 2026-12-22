@@ -9,7 +9,6 @@
 import {
   C,
   T,
-  box,
   conn,
   rect,
   line,

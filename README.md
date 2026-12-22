@@ -254,7 +254,7 @@ flowchart TB
         end
 
         subgraph DATA["Data"]
-            DB["🗃️ Supabase Postgres<br/>78 tablas · 64 migraciones SQL · RLS"]
+            DB["🗃️ Supabase Postgres<br/>105 tablas · 70 migraciones SQL · RLS"]
         end
     end
 
@@ -367,7 +367,7 @@ src/
 │   │   └── reports.ts            #   Generar reportes
 │   ├── ai/                       # AI Health Dashboard 🆕
 │   │   └── health/               #   Dashboard de salud de modelos
-│   ├── api/                      # API Routes (75 endpoints)
+│   ├── api/                      # API Routes (78 endpoints)
 │   │   ├── ai/                   #   Copilot, reportes, healthcheck
 │   │   ├── api-keys/             #   🆕 CRUD + usage tracking + expiry
 │   │   ├── auth/                 #   Validate email, callback
@@ -416,7 +416,7 @@ src/
 ├── shared/                       # Shared across app
 │   ├── config/                   #   Env validation
 │   ├── data/                     #   🆕 MITRE mapping data (shared)
-│   ├── db/                       #   Drizzle schemas (78 tablas)
+│   ├── db/                       #   Drizzle schemas (105 tablas)
 │   │   └── schemas/              #     health, intelligence, monitoring,
 │   │                             #     security-audit, api-keys, push-subscriptions
 │   ├── lib/                      #   Auth, ratelimit, audit-log, withPublicApi
@@ -976,7 +976,7 @@ pnpm db:generate   # Generar migración desde schemas
 pnpm db:push       # Aplicar migraciones a Supabase
 ```
 
-Las migraciones se almacenan en `drizzle/` — **64 ficheros SQL** en el journal de `drizzle-kit` (`drizzle/meta/_journal.json`), destacando: tablas `developer_api_keys`, `security_audit_logs`, `siem_alert_logs`, `ai_health_logs`, `push_subscriptions` y la migración `0052` (purga de `project_members` → modo **owner-only**). El drift del esquema se vigila con `pnpm db:drift-check`, `pnpm db:fk-guard`, `pnpm db:index-guard` y `pnpm check:cascade-drop` (guards en CI).
+Las migraciones se almacenan en `drizzle/` — **70 ficheros SQL** en el journal de `drizzle-kit` (`drizzle/meta/_journal.json`), destacando: tablas `developer_api_keys`, `security_audit_logs`, `siem_alert_logs`, `ai_health_logs`, `push_subscriptions` y la migración `0052` (purga de `project_members` → modo **owner-only**). El drift del esquema se vigila con `pnpm db:drift-check`, `pnpm db:fk-guard`, `pnpm db:index-guard` y `pnpm check:cascade-drop` (guards en CI).
 
 ---
 

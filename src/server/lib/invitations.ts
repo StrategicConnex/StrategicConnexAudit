@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { directDb } from "@/shared/db";import { projectInvitations, teamAuditLogs } from "@/shared/db/schemas";
 import { logger } from "@/lib/logger";
 
@@ -8,7 +8,7 @@ import { logger } from "@/lib/logger";
 // owner-only (ADR-0XX). The legacy removeMember helper keeps the same signature
 // for callers that still import it, but it has no active product behavior in
 // owner-only mode.
-export async function removeMember(projectId: string, userId: string): Promise<boolean> {
+export async function removeMember(_projectId: string, _userId: string): Promise<boolean> {
   return false;
 }
 

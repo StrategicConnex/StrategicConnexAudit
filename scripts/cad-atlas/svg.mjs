@@ -264,7 +264,6 @@ export function table(o) {
   } = o;
   const total = cols.reduce((a, c) => a + (c.w ?? 1), 0);
   const widths = cols.map((c) => ((c.w ?? 1) / total) * w);
-  const xs = widths.reduce((acc, cw, i) => [...acc, (acc[i] ?? x) + cw], [x]);
   const out = [];
   out.push(rect(x, y, w, headH, { fill: headFill, stroke: C.ink, sw: 1.8 }));
   let cx = x;

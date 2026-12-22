@@ -18,7 +18,6 @@ import {
   titleBlock,
   sheetSvg,
   sectionTag,
-  labelPill,
 } from "./svg.mjs";
 
 const TOTAL = 10;

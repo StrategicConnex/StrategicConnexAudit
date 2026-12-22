@@ -7,7 +7,6 @@ const mockRescindInvitation = vi.fn();
 const mockRemoveMember = vi.fn();
 const mockTxProjectsFindFirst = vi.fn();
 const mockTxUsersFindFirst = vi.fn();
-const mockTxInvitationsFindMany = vi.fn(async () => []);
 
 vi.mock("@/shared/lib/supabase/server", () => ({
   createClient: vi.fn(() => ({

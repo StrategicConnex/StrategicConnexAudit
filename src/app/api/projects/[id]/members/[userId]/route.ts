@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { canPerformAction } from "@/server/auth/rbac";
 import { createClient } from "@/shared/lib/supabase/server";
 import { getProjectRole, type ProjectAccessRole } from "@/server/lib/project-access";
-import { type MemberMutationCode } from "@/server/lib/rbac";
-import { logger } from "@/lib/logger";
 import { withRequestContext } from "@/lib/request-context";
 
 async function authorizeProject(
@@ -21,24 +19,11 @@ async function authorizeProject(
   return { userId: user.id, role };
 }
 
-const MUTATION_ERRORS: Record<MemberMutationCode, { status: number; error: string }> = {
-  "project-not-found": { status: 404, error: "Proyecto no encontrado" },
-  "member-not-found": { status: 404, error: "Miembro no encontrado" },
-  "owner-protected": { status: 403, error: "No puedes modificar al propietario del proyecto" },
-  "self-modify": { status: 403, error: "No puedes cambiar tu propio rol" },
-  "last-owner": { status: 403, error: "No puedes quitar el último propietario del proyecto" },
-};
-
-function mutationError(code: MemberMutationCode): NextResponse {
-  const info = MUTATION_ERRORS[code];
-  return NextResponse.json({ success: false, error: info.error }, { status: info.status });
-}
-
 async function rawPatch(
   _request: Request,
   ctx: { params: Promise<{ id: string; userId: string }> }
 ) {
-  const { id: projectId, userId: targetUserId } = await ctx.params;
+  const { id: projectId } = await ctx.params;
 
   const auth = await authorizeProject(projectId);
   if ("error" in auth) return auth.error;
@@ -66,7 +51,7 @@ async function rawDelete(
   _request: Request,
   { params }: { params: Promise<{ id: string; userId: string }> }
 ) {
-  const { id: projectId, userId: targetUserId } = await params;
+  const { id: projectId } = await params;
 
   const auth = await authorizeProject(projectId);
   if ("error" in auth) return auth.error;

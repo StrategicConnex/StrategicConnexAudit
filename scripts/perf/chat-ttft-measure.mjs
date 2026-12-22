@@ -169,7 +169,6 @@ const QUESTIONS = [
 ];
 
 const turns = [];
-let authFailures = 0;
 
 for (let i = 0; i < N; i++) {
   const question = UNIQUE
@@ -226,8 +225,7 @@ for (let i = 0; i < N; i++) {
 
     if (res.status === 429) {
       record.error = "429 rate limit";
-      authFailures++;
-      turns.push(record);
+        turns.push(record);
       await new Promise((r) => setTimeout(r, 20000));
       continue;
     }
@@ -292,7 +290,6 @@ for (let i = 0; i < N; i++) {
     }
   } catch (err) {
     record.error = err instanceof Error ? err.message : String(err);
-    authFailures++;
   }
 
   turns.push(record);

@@ -105,5 +105,7 @@ next-env.d.ts
 _archivados-*/
 .cloud-attachments/
 
-# PGlite repro transitorio (TD-29, data-dir relativo al CWD)
-.td29-repro-pglite/
+# TD-08 temporary working files (never commit)
+.td08-*
+.td08-work/
+.td08-gen-out/
