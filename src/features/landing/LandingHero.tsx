@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Radar, ShieldAlert, Gauge } from "lucide-react";
 import type { LandingMessages } from "./landing-messages";
 
@@ -57,26 +58,24 @@ export function LandingHero({ t, accessHref }: { t: LandingMessages["hero"]; acc
           </dl>
         </div>
 
-        {/* Mock del producto — placeholder hasta capturar el screenshot real */}
+        {/* Imagen del panel (ilustración de marketing, no captura con datos) */}
         <div className="glass-card-hero relative rounded-xl border border-border bg-card p-3">
-          <div className="rounded-lg border border-border/60 bg-bg/60 p-4">
-            <div className="mb-3 flex items-center gap-1.5">
+          <div className="overflow-hidden rounded-lg border border-border/60 bg-bg">
+            <div className="flex items-center gap-1.5 border-b border-border/60 bg-bg/60 px-3 py-2">
               <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-primary/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-secondary/70" />
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-2 space-y-3">
-                <div className="h-20 rounded-md bg-surface" />
-                <div className="h-28 rounded-md bg-surface" />
-              </div>
-              <div className="space-y-3">
-                <div className="h-24 rounded-md bg-surface" />
-                <div className="h-24 rounded-md bg-surface" />
-              </div>
-            </div>
-            <p className="mt-3 text-center text-xs text-muted-foreground">{t.mockCaption}</p>
+            <Image
+              src="/landing/dashboard-hero.jpg"
+              alt="Vista ilustrativa del panel de SCAUDIT Pro"
+              width={1600}
+              height={1073}
+              className="block h-auto w-full"
+              priority
+            />
           </div>
+          <p className="mt-3 text-center text-xs text-muted-foreground">{t.mockCaption}</p>
         </div>
       </div>
     </section>
