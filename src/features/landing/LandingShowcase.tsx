@@ -16,6 +16,12 @@ const SHOTS = [
     width: 1440,
     height: 900,
   },
+  {
+    src: "/landing/panel-geo.jpg",
+    alt: "Mapa Geo de infraestructura de SCAUDIT Pro con el nodo objetivo geolocalizado",
+    width: 1552,
+    height: 890,
+  },
 ];
 
 /**
@@ -44,10 +50,12 @@ export function LandingShowcase({ t }: { t: LandingMessages["showcase"] }) {
         </div>
 
         <div className={`mt-10 grid gap-6 ${items.length > 1 ? "lg:grid-cols-2" : ""}`}>
-          {items.map(({ caption, shot }) => (
+          {items.map(({ caption, shot }, i) => (
             <figure
               key={shot.src}
-              className="landing-reveal glass-card rounded-xl border border-border p-2 sm:p-3"
+              className={`landing-reveal glass-card rounded-xl border border-border p-2 sm:p-3 ${
+                i === 2 && items.length === 3 ? "lg:col-span-2" : ""
+              }`}
             >
               <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
                 <div className="flex items-center gap-1.5 border-b border-border/60 bg-background/60 px-3 py-2" aria-hidden>

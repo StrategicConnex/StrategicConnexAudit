@@ -192,13 +192,16 @@ Implementado en `feat/marketing-landing` y fusionado en `main` (`35d0280`).
   y punto LIVE, cinta de capacidades, secciones numeradas 02–05, tarjetas con número,
   sección "Así se ve" (`#capturas`) y CTA final (`#acceso`) con el aviso inline movido
   ahí. `DisclaimerInline` acepta `sectionId` (por defecto `"acceso"`; el landing pasa
-  `null` para no duplicar el id). Capturas reales nuevas: `public/landing/panel-swagger.jpg`
-  y `public/landing/panel-docs.jpg` (el mapa Geo requería sesión con datos y no se
-  incluyó; se aplicó el fallback del spec). Footer con "SCAUDIT PRO" gigante.
+  `null` para no duplicar el id). Capturas reales nuevas: `public/landing/panel-swagger.jpg`,
+  `public/landing/panel-docs.jpg` y `public/landing/panel-geo.jpg` (mapa Geo tomado con
+  sesión real y datos reales). Al capturar el mapa Geo se corrigieron dos fallos de
+  `GeoMap.tsx`: los marcadores no se dibujaban al abrir el mapa por primera vez (efecto
+  previo al import dinámico de Leaflet) y la leyenda se solapaba con el zoom; el
+  contenedor ahora usa el fondo del tema. Footer con "SCAUDIT PRO" gigante.
 
 ### Del plan que no se implementó
 
-- Capturas del mapa Geo y de secciones con sesión (solo MITRE, Swagger y Docs).
+- Otras capturas con sesión del dashboard (solo MITRE, Swagger, Docs y Mapa Geo).
 - Sección "Qué es" (4 cards) y sección de stack/confianza.
 - Capturas en WebP: las imágenes finales son JPG en `public/landing/`.
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useMemo, useCallback } from 'react';
+import { useEffect, useRef, useMemo, useCallback, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import type { Map as LeafletMap } from 'leaflet';
 import type { Investigation } from './tabs/intelligence/types';
@@ -39,6 +39,10 @@ const TYPE_COLORS: Record<string, string> = {
 export function GeoMap({ metadata, target }: GeoMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
+  // El mapa se crea tras un import dinámico de Leaflet; sin esta señal el
+  // efecto de marcadores corre antes de que exista la instancia y el mapa
+  // queda vacío al abrirlo por primera vez.
+  const [mapReady, setMapReady] = useState(false);
   const layersRef = useRef<Array<{ remove: () => void }>>([]);
 
   const geoPoints = useMemo((): GeoLocation[] => {
@@ -275,6 +279,7 @@ export function GeoMap({ metadata, target }: GeoMapProps) {
         map.fitWorld();
 
         mapInstanceRef.current = map;
+        setMapReady(true);
       } catch (err) {
         logger.error('[GeoMap] Failed to initialize Leaflet:', err);
       }
@@ -291,7 +296,7 @@ export function GeoMap({ metadata, target }: GeoMapProps) {
   }, []);
 
   useEffect(() => {
-    if (!mapInstanceRef.current) return;
+    if (!mapReady || !mapInstanceRef.current) return;
     const map = mapInstanceRef.current;
     import('leaflet').then((leafletModule) => {
       const L = leafletModule.default || leafletModule;
@@ -300,7 +305,7 @@ export function GeoMap({ metadata, target }: GeoMapProps) {
         addMarkersAndLines(L, map, geoPoints);
       }
     });
-  }, [geoPoints, addMarkersAndLines, clearLayers]);
+  }, [mapReady, geoPoints, addMarkersAndLines, clearLayers]);
 
   if (geoPoints.length === 0) {
     return (
@@ -314,7 +319,7 @@ export function GeoMap({ metadata, target }: GeoMapProps) {
 
   return (
     <div className="relative w-full overflow-hidden rounded-xl" style={{ minHeight: 320 }}>
-      <div className="absolute top-3 left-3 z-[1000] flex flex-wrap gap-1.5">
+      <div className="absolute top-3 left-14 z-[1000] flex flex-wrap gap-1.5">
         {Object.entries(TYPE_COLORS).map(([type, color]) => (
           <div key={type} className="flex items-center gap-1.5 bg-[#0a0a0a]/80 backdrop-blur-sm border border-white/[0.06] px-2 py-1 rounded-md">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
@@ -367,6 +372,7 @@ export function GeoMap({ metadata, target }: GeoMapProps) {
         }
         .leaflet-container {
           font-family: system-ui, -apple-system, sans-serif !important;
+          background: var(--bg) !important;
         }
         .leaflet-control-zoom a {
           background: #1a1a1a !important;
