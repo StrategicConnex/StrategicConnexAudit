@@ -187,12 +187,20 @@ Implementado en `feat/marketing-landing` y fusionado en `main` (`35d0280`).
   footer, modal de planes y `scripts/e2e/prod-visual-check.mjs`). El producto no se
   monetiza (open source, MIT); los planes solo existen para rate limiting interno.
 - **Hero**: comentario `TODO(Fase 5)` actualizado; la imagen ya es captura real.
+- **Rediseño visual "Póster SOC"** (spec `docs/superpowers/specs/2026-12-23-landing-redesign-design.md`,
+  plan `docs/superpowers/plans/2026-12-23-landing-redesign-plan.md`): hero con marco SOC
+  y punto LIVE, cinta de capacidades, secciones numeradas 02–05, tarjetas con número,
+  sección "Así se ve" (`#capturas`) y CTA final (`#acceso`) con el aviso inline movido
+  ahí. `DisclaimerInline` acepta `sectionId` (por defecto `"acceso"`; el landing pasa
+  `null` para no duplicar el id). Capturas reales nuevas: `public/landing/panel-swagger.jpg`
+  y `public/landing/panel-docs.jpg` (el mapa Geo requería sesión con datos y no se
+  incluyó; se aplicó el fallback del spec). Footer con "SCAUDIT PRO" gigante.
 
 ### Del plan que no se implementó
 
-- Capturas de producto adicionales (solo se incluyó el panel MITRE en el hero).
-- Sección "Qué es" (4 cards), sección de stack/confianza y CTA final independiente.
-- Capturas con Playwright/WebP: la imagen final es un JPG de `public/landing/`.
+- Capturas del mapa Geo y de secciones con sesión (solo MITRE, Swagger y Docs).
+- Sección "Qué es" (4 cards) y sección de stack/confianza.
+- Capturas en WebP: las imágenes finales son JPG en `public/landing/`.
 
 ## Qué NO se verificó (estado de este plan)
 

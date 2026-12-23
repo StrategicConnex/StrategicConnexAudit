@@ -1007,10 +1007,10 @@
       "subheading": "Pantallas reales de SCAUDIT Pro, sin retoques.",
       "items": [
         {
-          "caption": "Cobertura MITRE ATT&CK por táctica"
+          "caption": "API pública REST con Swagger"
         },
         {
-          "caption": "Mapa Geo de activos"
+          "caption": "Documentación técnica del producto"
         }
       ]
     },

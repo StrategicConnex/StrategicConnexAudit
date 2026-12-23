@@ -3,6 +3,8 @@ import { LandingHero } from "./LandingHero";
 import { LandingTicker } from "./LandingTicker";
 import { LandingFeatures } from "./LandingFeatures";
 import { LandingWhatNew } from "./LandingWhatNew";
+import { LandingShowcase } from "./LandingShowcase";
+import { LandingAccess } from "./LandingAccess";
 import { LandingFooter } from "./LandingFooter";
 import { DisclaimerInline } from "@/features/disclaimer/DisclaimerInline";
 import type { LandingMessages } from "./landing-messages";
@@ -13,10 +15,10 @@ import type { Locale } from "@/i18n/request";
  * de messages/{es,en}.json (namespace landing) resueltos en src/app/page.tsx y
  * pasados por `t`, sin convertir el landing a client (prerender/SEO intactos).
  *
- * - Sin cookie de aceptación: se monta el aviso legal INLINE
- *   (src/features/disclaimer/DisclaimerInline) — misma fuente de verdad que
- *   /disclaimer, que sigue como URL canónica y target del proxy. El CTA ancla
- *   a #acceso.
+ * - Sin cookie de aceptación: el aviso legal INLINE
+ *   (src/features/disclaimer/DisclaimerInline) vive dentro de la sección
+ *   final #acceso (LandingAccess) — misma fuente de verdad que /disclaimer,
+ *   que sigue como URL canónica y target del proxy. El CTA ancla a #acceso.
  * - Con cookie: el CTA va directo a /dashboard.
  *
  * El wrapper fija `data-theme="dark"` para que el landing use SIEMPRE el tema de
@@ -44,9 +46,12 @@ export function Landing({
       <main id="main-content" className="flex-1">
         <LandingHero t={t.hero} accessHref={accessHref} />
         <LandingTicker t={t.ticker} />
-        {!accepted && <DisclaimerInline redirectTo="/login" />}
         <LandingFeatures t={t.features} />
         <LandingWhatNew t={t.whatNew} />
+        <LandingShowcase t={t.showcase} />
+        <LandingAccess t={t.access} accessHref={accessHref}>
+          {!accepted && <DisclaimerInline redirectTo="/login" sectionId={null} />}
+        </LandingAccess>
       </main>
       <LandingFooter t={t.footer} />
     </div>

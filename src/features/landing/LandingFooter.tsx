@@ -4,7 +4,7 @@ import type { LandingMessages } from "./landing-messages";
 
 export function LandingFooter({ t }: { t: LandingMessages["footer"] }) {
   return (
-    <footer className="border-t border-border/60 bg-background">
+    <footer className="overflow-hidden border-t border-border/60 bg-background">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row">
           <div className="max-w-sm space-y-3">
@@ -36,7 +36,14 @@ export function LandingFooter({ t }: { t: LandingMessages["footer"] }) {
           </nav>
         </div>
 
-        <p className="mt-10 text-xs text-muted-foreground">
+        <p
+          aria-hidden="true"
+          className="pointer-events-none mt-10 select-none whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(2.5rem,11vw,8rem)] font-bold uppercase leading-none tracking-[-0.04em] text-foreground/10"
+        >
+          SCAUDIT PRO
+        </p>
+
+        <p className="mt-6 text-xs text-muted-foreground">
           © {new Date().getFullYear()} {t.rights}
         </p>
       </div>

@@ -14,14 +14,21 @@ import enMessages from "./en.json";
  * `redirectTo` es la ruta interna a la que navega tras aceptar (el servidor la
  * sanitiza en /disclaimer; aquí se pasa una constante de confianza).
  */
-export async function DisclaimerInline({ redirectTo = "/login" }: { redirectTo?: string }) {
+export async function DisclaimerInline({
+  redirectTo = "/login",
+  sectionId = "acceso",
+}: {
+  redirectTo?: string;
+  /** `id` de la sección. `null` lo omite (el landing ya tiene su propio `#acceso`). */
+  sectionId?: string | null;
+}) {
   const locale = await getLocale();
   const messages = (locale === "en" ? enMessages : esMessages).disclaimer;
   const lang: "es" | "en" = locale === "en" ? "en" : "es";
 
   return (
     <section
-      id="acceso"
+      id={sectionId ?? undefined}
       aria-labelledby="disclaimer-inline-title"
       className="border-t border-border/60 bg-background"
     >
