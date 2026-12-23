@@ -34,6 +34,7 @@
     "src/app/s/[id]/page.tsx",
     "src/server/ai/ai-usage.ts",
     "src/server/ai/eval-runner.ts",
+    "src/server/ai/exec-brief-store.ts",
     "src/server/ai/exec-brief.ts",
     "src/server/ai/finding-triage.ts",
     "src/server/ai/tools/adversary-tools.ts",
@@ -67,7 +68,6 @@
     "src/server/security/weekly-digest.ts",
     "src/server/webhooks/outbox.ts",
     "src/shared/db/rls.ts",
-    "src/shared/db/schemas/exec-briefs.ts",
     "src/shared/db/test-rls.ts",
     "src/shared/lib/api-keys.ts",
     "src/shared/lib/audit-log.ts",
@@ -215,6 +215,10 @@
       "directDb": 2,
       "dbSinEnvolver": 0
     },
+    "src/server/ai/exec-brief-store.ts": {
+      "directDb": 3,
+      "dbSinEnvolver": 0
+    },
     "src/server/ai/exec-brief.ts": {
       "directDb": 3,
       "dbSinEnvolver": 0
@@ -346,10 +350,6 @@
     "src/shared/db/rls.ts": {
       "directDb": 0,
       "dbSinEnvolver": 1
-    },
-    "src/shared/db/schemas/exec-briefs.ts": {
-      "directDb": 3,
-      "dbSinEnvolver": 0
     },
     "src/shared/db/test-rls.ts": {
       "directDb": 0,
