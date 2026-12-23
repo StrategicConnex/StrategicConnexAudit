@@ -12,10 +12,11 @@ export type LandingMessages = {
     product: string;
     features: string;
     whatNew: string;
-    plans: string;
     docs: string;
     access: string;
     langAria: string;
+    openMenu: string;
+    closeMenu: string;
     switchToEn: string;
     switchToEs: string;
   };
@@ -41,7 +42,6 @@ export type LandingMessages = {
     brand: string;
     tagline: string;
     docs: string;
-    plans: string;
     mitre: string;
     legal: string;
     contact: string;

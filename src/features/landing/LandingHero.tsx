@@ -7,8 +7,8 @@ const STAT_ICONS = [Radar, ShieldAlert, Gauge];
 
 /**
  * Hero del landing (server component). Textos desde t.hero.
- * TODO(Fase 5): reemplazar el mock por un screenshot REAL del dashboard
- * (public/landing/dashboard.webp). No se inventan UI ni métricas.
+ * Imagen: captura real del panel de cobertura MITRE ATT&CK
+ * (public/landing/panel-mitre.jpg). No se inventan UI ni métricas.
  */
 export function LandingHero({ t, accessHref }: { t: LandingMessages["hero"]; accessHref: string }) {
   return (
@@ -58,7 +58,7 @@ export function LandingHero({ t, accessHref }: { t: LandingMessages["hero"]; acc
           </dl>
         </div>
 
-        {/* Imagen del panel (ilustración de marketing, no captura con datos) */}
+        {/* Captura real del panel de cobertura MITRE ATT&CK */}
         <div className="glass-card-hero relative rounded-xl border border-border bg-card p-3">
           <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
             <div className="flex items-center gap-1.5 border-b border-border/60 bg-background/60 px-3 py-2">

@@ -1,6 +1,6 @@
 # Plan — Landing page de marketing (enfoque HÍBRIDO)
 
-**Fecha**: 2026-12-22 · **Rama propuesta**: `feat/marketing-landing` · **Estado**: plan (sin implementar)
+**Fecha**: 2026-12-22 · **Rama**: `feat/marketing-landing` (fusionada en `35d0280` el 2026-12-23) · **Estado**: implementado
 
 ## Objetivo
 
@@ -34,7 +34,7 @@ Rutas privadas sin cookie → proxy.ts → /disclaimer (gate intacto, URL legal 
 - `src/proxy.test.ts:279/326` afirman que `/` sin cookie → `/disclaimer`.
 - Los únicos links internos a `/disclaimer` están en `src/app/disclaimer/page.tsx:74/81`. Bajo
   riesgo de rotura externa.
-- `/dashboard`, `/login`, `/pricing`, `/mitre-coverage`, `/ai/health` ya existen.
+- `/dashboard`, `/login`, `/mitre-coverage`, `/ai/health` ya existen.
 
 ## Decisión de arquitectura: HÍBRIDO
 
@@ -73,8 +73,8 @@ landing y `/disclaimer` montan los **mismos** componentes (una fuente de verdad,
 
 ## Estructura de la landing (contenido real, sin métricas inventadas)
 
-1. **Nav** — `/logo.svg`, links (Producto, Funcionalidades, Novedades, Planes `/pricing`), botón
-   "Acceder" → `/disclaimer` (o aceptar inline).
+1. **Nav** — `/logo.svg`, links (Producto, Funcionalidades, Novedades, Docs), botón
+   "Acceder" → `#acceso` (aceptar inline) o `/dashboard` si ya aceptó.
 2. **Hero** — titular + bajada ("Enterprise Network Intelligence & Security", ver
    `src/app/layout.tsx:41`) + CTA "Entrar" + screenshot real del dashboard con marco de navegador
    + badge "Beta".
@@ -88,7 +88,7 @@ landing y `/disclaimer` montan los **mismos** componentes (una fuente de verdad,
 6. **Capturas de producto** — IntelligenceTab, `/mitre-coverage`, mapa Geo, `/ai/health`.
 7. **Stack / confianza** — Next.js 16 · TS 5 · Supabase · Trigger.dev · MIT open source.
 8. **CTA final** — "Acceder a la beta".
-9. **Footer** — `/docs`, `/pricing`, `/mitre-coverage`, `/disclaimer`, contacto.
+9. **Footer** — `/docs`, `/mitre-coverage`, `/disclaimer`, contacto.
 
 ## Plan de imágenes
 
@@ -155,10 +155,49 @@ landing y `/disclaimer` montan los **mismos** componentes (una fuente de verdad,
 - **Contenido "novedades"**: proviene del README (declarativo). Contrastar contra código/roadmap
   vigente antes de publicar (regla de honestidad).
 
+## Estado de implementación (2026-12-23)
+
+Implementado en `feat/marketing-landing` y fusionado en `main` (`35d0280`).
+
+- `src/app/page.tsx` renderiza la landing en `/`; el dashboard vive en `/dashboard`.
+- `src/features/landing/`: `Landing`, `LandingNav`, `LandingHero`, `LandingFeatures`,
+  `LandingWhatNew`, `LandingFooter`, `LandingLangSwitcher`, `LandingMobileMenu` y
+  `landing-messages.ts` (tipo espejo del namespace `landing`).
+- `src/features/disclaimer/`: componentes del aviso extraídos de `src/app/disclaimer/`
+  (fuente única) + `DisclaimerInline` para el bloque inline.
+- `src/shared/lib/disclaimer.ts`: `/` agregado a `PUBLIC_PATHS`; `/disclaimer` sigue como
+  URL canónica y target del gate.
+- `messages/es.json` y `messages/en.json`: namespace `landing` + claves del menú móvil.
+- Hero con captura real del panel MITRE Coverage (`public/landing/panel-mitre.jpg`).
+
+### Cambios posteriores a la fusión
+
+- **Prerender: intentado y revertido**. Se movió la lectura de `disclaimer_accepted` y
+  del locale a un hijo async dentro de `<Suspense>` en `src/app/page.tsx`, pero `/` siguió
+  saliendo dinámica (ƒ): el layout raíz (`src/app/layout.tsx`) lee `headers()` (nonce CSP)
+  y `getLocale()` (cookies), y Next exige render dinámico para aplicar el nonce CSP por
+  petición. Prerenderizar `/` exigiría quitar el nonce (debilitar la CSP) o separar el
+  layout raíz en un route group con su propia CSP. Se revirtió el split y `page.tsx` vuelve
+  a leer las cookies directo, como en la fusión.
+- **Open Graph**: `metadata` de la landing con `metadataBase`, `og:image` y
+  `twitter:image` apuntando a `/landing/panel-mitre.jpg`.
+- **Menú móvil**: `LandingMobileMenu` (client) visible bajo `md`, con los links de sección,
+  Docs y el CTA de acceso. El botón "Acceder" de escritorio se oculta en móvil.
+- **Sin `/pricing`**: se eliminó la ruta `src/app/pricing/page.tsx` y sus enlaces (nav,
+  footer, modal de planes y `scripts/e2e/prod-visual-check.mjs`). El producto no se
+  monetiza (open source, MIT); los planes solo existen para rate limiting interno.
+- **Hero**: comentario `TODO(Fase 5)` actualizado; la imagen ya es captura real.
+
+### Del plan que no se implementó
+
+- Capturas de producto adicionales (solo se incluyó el panel MITRE en el hero).
+- Sección "Qué es" (4 cards), sección de stack/confianza y CTA final independiente.
+- Capturas con Playwright/WebP: la imagen final es un JPG de `public/landing/`.
+
 ## Qué NO se verificó (estado de este plan)
 
 - No se ejecutó la app ni se midió que `/dashboard` renderice idéntico a `/` hoy (se leyó el
   código, no se corrió).
 - No se confirmó la existencia de capturas previas reutilizables del dashboard.
-- No se midieron Lighthouse/axe del landing (aún no existe).
+- No se midieron Lighthouse/axe del landing.
 - El listado de novedades no fue contrastado línea-a-línea contra el código; es del README.

@@ -7,7 +7,7 @@ import { withRequestContext } from "@/lib/request-context";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/billing/plans — catálogo público de planes (para /pricing y el modal). */
+/** GET /api/billing/plans — catálogo público de planes (para el modal de planes). */
 async function rawGet() {
   try {
     const plans = await directDb.query.subscriptionPlans.findMany({

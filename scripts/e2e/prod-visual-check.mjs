@@ -120,7 +120,6 @@ async function main() {
   await capturePage(browser, 'login-mobile', '/login', VIEWPORTS.mobile);
 
   // ── Pricing / Docs públicos — layout responsive ──
-  await capturePage(browser, 'pricing-desktop', '/pricing', VIEWPORTS.desktop);
   await capturePage(browser, 'docs-desktop', '/docs', VIEWPORTS.desktop);
 
   // ── Security audit (público si no requiere sesión; igual capturamos) ──

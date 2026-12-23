@@ -977,13 +977,6 @@ export function MonitoringTab({ initialProjects, selectedProjectId, setSelectedP
                         )}
                       </ul>
                     </div>
-                    <a
-                      href="/pricing"
-                      onClick={() => setShowPlanModal(false)}
-                      className="text-center w-full text-xs font-bold py-2.5 rounded-lg border border-border text-foreground hover:bg-muted/30 transition-colors cursor-pointer"
-                    >
-                      {t('planViewAll')}
-                    </a>
                   </div>
                 );
               })}

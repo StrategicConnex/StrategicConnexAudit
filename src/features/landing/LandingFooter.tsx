@@ -9,7 +9,7 @@ export function LandingFooter({ t }: { t: LandingMessages["footer"] }) {
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row">
           <div className="max-w-sm space-y-3">
             <div className="flex items-center gap-2">
-              <Image src="/logo.svg" alt="" width={24} height={24} className="h-6 w-6" />
+              <Image src="/favicon.svg" alt="" width={24} height={24} className="h-6 w-6" />
               <span className="font-[family-name:var(--font-display)] font-semibold text-foreground">
                 {t.brand}
               </span>
@@ -20,9 +20,6 @@ export function LandingFooter({ t }: { t: LandingMessages["footer"] }) {
           <nav aria-label="Pie" className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
             <Link href="/docs" className="text-muted-foreground hover:text-foreground">
               {t.docs}
-            </Link>
-            <Link href="/pricing" className="text-muted-foreground hover:text-foreground">
-              {t.plans}
             </Link>
             <Link href="/mitre-coverage" className="text-muted-foreground hover:text-foreground">
               {t.mitre}

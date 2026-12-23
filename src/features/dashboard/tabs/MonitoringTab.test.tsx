@@ -269,12 +269,11 @@ describe("MonitoringTab — schedule, webhooks, API keys, bulk scan y planes", (
     });
     // A-4: planes reales desde /api/billing/plans; el plan actual se marca con 'planActive'.
     await waitFor(() => {
-      expect(screen.getAllByText(/planViewAll/).length).toBe(3);
+      expect(screen.getAllByText(/planActive/).length).toBe(1); // solo business es el actual
     });
-    expect(screen.getAllByText(/planActive/).length).toBe(1); // solo business es el actual
     expect(screen.queryByText("planSelect")).toBeNull(); // el flujo antiguo de selección local ya no existe
 
-    // Cerrar el modal (✕) — la selección real de plan se hace en /pricing
+    // Cerrar el modal (✕)
     fireEvent.click(screen.getByText("✕"));
     await waitFor(() => {
       expect(screen.queryByText("pricingTitle")).toBeNull();
