@@ -58,7 +58,7 @@ export function ProductStatus({ messages }: { messages: ProductStatusMessages })
         </div>
       </div>
 
-      <p className="mt-5 text-xs text-muted-foreground/80">{messages.note}</p>
+      <p className="mt-5 text-xs text-muted-foreground">{messages.note}</p>
     </section>
   );
 }

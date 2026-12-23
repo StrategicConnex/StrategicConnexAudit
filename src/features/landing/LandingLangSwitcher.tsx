@@ -37,7 +37,7 @@ export function LandingLangSwitcher({
       type="button"
       onClick={handleClick}
       disabled={pending}
-      aria-label={ariaLabel}
+      aria-label={`${ariaLabel}: ${label.toUpperCase()}`}
       title={ariaLabel}
       className="inline-flex items-center gap-1.5 rounded-md border border-border/50 px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground disabled:opacity-50"
     >
@@ -46,7 +46,7 @@ export function LandingLangSwitcher({
       ) : (
         <Globe className="h-4 w-4" aria-hidden />
       )}
-      <span className="uppercase tracking-wide text-2xs">{label}</span>
+      <span className="tracking-wide text-2xs">{label.toUpperCase()}</span>
     </button>
   );
 }
