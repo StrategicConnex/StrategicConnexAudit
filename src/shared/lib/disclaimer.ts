@@ -2,7 +2,7 @@
    Disclaimer gate — contrato compartido entre proxy (edge) y server action.
 
    Sin imports de Node ni de Next: este módulo lo consume `src/proxy.ts`
-   (runtime edge) y `src/app/disclaimer/actions.ts` (runtime node), así que
+   (runtime edge) y `src/features/disclaimer/actions.ts` (runtime node), así que
    cualquier dependencia de servidor rompería el bundle del proxy.
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -35,6 +35,11 @@ export const DISCLAIMER_DEFAULT_REDIRECT = "/login";
  *   (incluido el self-RUM de scaudit.vercel.app sin cookie). Fix 2026-10-20.
  */
 const PUBLIC_PATHS = [
+  // Landing de marketing (raíz exacta). `isDisclaimerPublicPath` normaliza y
+  // compara `path === base` o `path.startsWith(base + "/")`; con base "/" eso
+  // coincide SOLO con la raíz, no con el resto de rutas, así que no abre el
+  // gate a todo el sitio. El dashboard vive ahora en /dashboard.
+  "/",
   "/disclaimer",
   "/auth",
   "/api",

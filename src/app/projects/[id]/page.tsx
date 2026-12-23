@@ -217,7 +217,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </p>
         <div className="mt-12 flex gap-4 relative z-10">
           <Link
-            href="/"
+            href="/dashboard"
             className="px-8 py-3 bg-surface-muted text-foreground font-bold border border-border rounded-xl hover:bg-surface-elevated transition-all text-sm"
           >
             Volver al Inicio
@@ -278,7 +278,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
       <header className="h-20 border-b border-border flex items-center px-10 bg-background/85 backdrop-blur-xl sticky top-0 z-50 gap-8 shrink-0">
         <Link
-          href="/"
+          href="/dashboard"
           className="text-muted-foreground hover:text-foreground transition-all p-2 -ml-2 rounded-xl hover:bg-surface-muted shrink-0 border border-transparent hover:border-border"
         >
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />

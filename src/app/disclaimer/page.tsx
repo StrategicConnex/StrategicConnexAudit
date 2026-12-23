@@ -7,11 +7,11 @@ import {
   resolveRedirectTarget,
   sanitizeRedirect,
 } from "@/shared/lib/disclaimer";
-import { DisclaimerForm } from "./DisclaimerForm";
-import { ProductStatus } from "./ProductStatus";
-import { RoadmapDisclosure } from "./RoadmapDisclosure";
-import esMessages from "./es.json";
-import enMessages from "./en.json";
+import { DisclaimerForm } from "@/features/disclaimer/DisclaimerForm";
+import { ProductStatus } from "@/features/disclaimer/ProductStatus";
+import { RoadmapDisclosure } from "@/features/disclaimer/RoadmapDisclosure";
+import esMessages from "@/features/disclaimer/es.json";
+import enMessages from "@/features/disclaimer/en.json";
 
 export const metadata = {
   title: "Aviso Legal - StrategicAudit Pro",

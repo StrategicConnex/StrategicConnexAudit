@@ -194,7 +194,7 @@ export default function IntelligenceShell({ projectId }: IntelligenceShellProps)
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <Link
-                href="/"
+                href="/dashboard"
                 aria-label="Volver al Dashboard"
                 className="flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:border-secondary active:scale-95 transition-[color,background-color,border-color,transform]"
                 title="Volver al Dashboard"

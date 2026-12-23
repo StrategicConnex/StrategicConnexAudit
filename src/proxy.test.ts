@@ -276,11 +276,12 @@ describe("Proxy — Disclaimer gate (antes de la auth)", () => {
     return new URL(response.headers.get("location") ?? "http://invalid/");
   }
 
-  it("sin cookie: / redirige a /disclaimer?redirect=%2F", async () => {
+  it("sin cookie: / (landing de marketing) es pública y NO redirige", async () => {
+    // Fase 1 (feat/marketing-landing): `/` se agregó a PUBLIC_PATHS como
+    // landing público. El dashboard vive en /dashboard, que sigue gateado.
     const response = await proxyFn(createMockRequest("/", { disclaimer: false }));
-    expect(response.status).toBe(307);
-    expect(locationOf(response).pathname).toBe("/disclaimer");
-    expect(locationOf(response).searchParams.get("redirect")).toBe("/");
+    expect(response.headers.get("location")).toBeNull();
+    expect(mockUpdateSession).toHaveBeenCalledTimes(1);
   });
 
   it("sin cookie: /login redirige al disclaimer y NO consulta la sesión", async () => {
@@ -357,6 +358,13 @@ describe("Proxy — Disclaimer gate (antes de la auth)", () => {
   describe("isDisclaimerPublicPath", () => {
     it("/login NO es pública", () => {
       expect(isDisclaimerPublicPath("/login")).toBe(false);
+    });
+
+    it("/ (landing) es pública pero la base \"/\" no abre el resto", () => {
+      expect(isDisclaimerPublicPath("/")).toBe(true);
+      // La base "/" coincide sólo con la raíz exacta, no con subrutas:
+      expect(isDisclaimerPublicPath("/dashboard")).toBe(false);
+      expect(isDisclaimerPublicPath("/settings")).toBe(false);
     });
 
     it("/api y sus subrutas son públicas", () => {

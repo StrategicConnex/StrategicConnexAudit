@@ -30,7 +30,7 @@ export default async function AcceptInvitePage({
         <div className="glass-card p-8 max-w-md text-center space-y-4">
           <h1 className="text-xl font-bold text-foreground">Invitación no válida</h1>
           <p className="text-sm text-muted-fg">{result.error}</p>
-          <Link href="/" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold">
+          <Link href="/dashboard" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold">
             Ir al inicio
           </Link>
         </div>
@@ -38,5 +38,5 @@ export default async function AcceptInvitePage({
     );
   }
 
-  redirect("/");
+  redirect("/dashboard");
 }
