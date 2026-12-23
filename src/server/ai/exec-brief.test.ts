@@ -5,8 +5,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  *
  * Mocks:
  *  - `@/shared/db`: consultas de collectBriefInput (projects/audits/issues).
- *  - `@/shared/db/schemas/exec-briefs`: helpers de persistencia (findLatestBrief
- *    / upsertExecBrief) para no depender de BD real.
+ *  - `@/shared/db/schemas/exec-briefs`: tabla exec_briefs.
+ *  - `./exec-brief-store`: helpers de persistencia (findLatestBrief /
+ *    upsertExecBrief) para no depender de BD real.
  *  - `./ai-router`: callAIWithFallback + getNoApiKeyResponse.
  */
 
@@ -55,6 +56,9 @@ const upsertExecBriefMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/shared/db/schemas/exec-briefs", () => ({
   execBriefs: { id: "exec_briefs(mock)" },
+}));
+
+vi.mock("./exec-brief-store", () => ({
   findLatestBrief: findLatestBriefMock,
   upsertExecBrief: upsertExecBriefMock,
 }));

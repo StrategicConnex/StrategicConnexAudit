@@ -4,7 +4,7 @@ title: Changelog
 nav_order: 6
 permalink: /docs/changelog
 version: 1.3
-fecha: 2026-12-22
+fecha: 2026-12-23
 autor: Equipo SCAUDIT
 estado: Aprobado
 ---
@@ -21,6 +21,12 @@ estado: Aprobado
 </details>
 
 ---
+
+### 2026-12-23 - TD-08: 70/70 snapshots Drizzle reconstruidos
+
+- **TD-08 RESUELTA**: reconstruidos los 60 snapshots intermedios faltantes de `drizzle/meta/` (70 snapshots para 70 entradas del journal, cadena `id`/`prevId` continua). Cada snapshot se generó desde el esquema Drizzle TypeScript del commit histórico que introdujo la migración (`git archive` + `generateDrizzleJson` de `drizzle-kit/api`); las migraciones SQL-only reutilizan el snapshot anterior. Los 10 snapshots existentes se preservaron (3 con `prevId` corregido para encadenar).
+- **Verificación**: `drizzle-kit check --dialect=postgresql --out=drizzle` → PASS; `drizzle-kit generate` sobre una copia temporal de `drizzle/meta` con el esquema actual → "No schema changes"; el snapshot `0069` coincide con el esquema TS actual ignorando `id`/`prevId`/`_meta`. No se tocó la BD ni se añadieron policies/RLS/`internal` a los snapshots (convención TS del repo).
+- **Tablero**: 29 deudas → 25 resueltas, 2 abiertas (TD-18, TD-27) y 2 parciales (TD-23, TD-28).
 
 ### 🔎 2026-12-22 - TD-27: auditoría real + sesión n=20 de citas (gate no cumplido)
 

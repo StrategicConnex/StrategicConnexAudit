@@ -2,11 +2,8 @@ import { z } from "zod";
 import { and, desc, eq } from "drizzle-orm";
 import { directDb } from "@/shared/db";
 import { projects, audits, issues } from "@/shared/db/schemas";
-import {
-  execBriefs,
-  findLatestBrief,
-  upsertExecBrief,
-} from "@/shared/db/schemas/exec-briefs";
+import { execBriefs } from "@/shared/db/schemas/exec-briefs";
+import { findLatestBrief, upsertExecBrief } from "./exec-brief-store";
 import { callAIWithFallback, getNoApiKeyResponse } from "./ai-router";
 
 /**
