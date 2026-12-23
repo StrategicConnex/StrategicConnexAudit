@@ -887,7 +887,10 @@
       "whatNew": "What's new",
       "plans": "Plans",
       "docs": "Docs",
-      "access": "Access"
+      "access": "Access",
+      "langAria": "Change language",
+      "switchToEn": "English",
+      "switchToEs": "Español"
     },
     "hero": {
       "badge": "Beta · Open source (MIT)",

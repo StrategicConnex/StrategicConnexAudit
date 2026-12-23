@@ -15,6 +15,9 @@ export type LandingMessages = {
     plans: string;
     docs: string;
     access: string;
+    langAria: string;
+    switchToEn: string;
+    switchToEs: string;
   };
   hero: {
     badge: string;

@@ -5,6 +5,7 @@ import { LandingWhatNew } from "./LandingWhatNew";
 import { LandingFooter } from "./LandingFooter";
 import { DisclaimerInline } from "@/features/disclaimer/DisclaimerInline";
 import type { LandingMessages } from "./landing-messages";
+import type { Locale } from "@/i18n/request";
 
 /**
  * Landing de marketing (enfoque híbrido). Server component: los textos vienen
@@ -16,13 +17,29 @@ import type { LandingMessages } from "./landing-messages";
  *   /disclaimer, que sigue como URL canónica y target del proxy. El CTA ancla
  *   a #acceso.
  * - Con cookie: el CTA va directo a /dashboard.
+ *
+ * El wrapper fija `data-theme="dark"` para que el landing use SIEMPRE el tema de
+ * marca (dark), independiente de la preferencia del visitante: los design
+ * tokens viven en selectores [data-theme] y se herdan a todo el subárbol.
  */
-export function Landing({ accepted, t }: { accepted: boolean; t: LandingMessages }) {
+export function Landing({
+  accepted,
+  locale,
+  t,
+}: {
+  accepted: boolean;
+  locale: Locale;
+  t: LandingMessages;
+}) {
   const accessHref = accepted ? "/dashboard" : "#acceso";
 
   return (
-    <div className="flex min-h-full flex-col">
-      <LandingNav t={t.nav} accessHref={accessHref} />
+    <div
+      data-theme="dark"
+      className="flex min-h-full flex-col bg-bg text-fg"
+      style={{ colorScheme: "dark" }}
+    >
+      <LandingNav t={t.nav} accessHref={accessHref} locale={locale} />
       <main id="main-content" className="flex-1">
         <LandingHero t={t.hero} accessHref={accessHref} />
         {!accepted && <DisclaimerInline redirectTo="/login" />}

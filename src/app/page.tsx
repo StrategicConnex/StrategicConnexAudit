@@ -26,5 +26,5 @@ export default async function LandingPage() {
   const accepted = (await cookies()).get(DISCLAIMER_COOKIE)?.value === "true";
   const locale = await getLocale();
   const messages = (await getMessages(locale)) as { landing: LandingMessages };
-  return <Landing accepted={accepted} t={messages.landing} />;
+  return <Landing accepted={accepted} locale={locale} t={messages.landing} />;
 }

@@ -2,14 +2,24 @@ import Link from "next/link";
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
 import type { LandingMessages } from "./landing-messages";
+import { LandingLangSwitcher } from "./LandingLangSwitcher";
+import type { Locale } from "@/i18n/request";
 
 /**
  * Barra de navegación del landing (server component). Textos desde t.nav
  * (messages/{es,en}.json → namespace landing).
  * `accessHref`: "#acceso" si falta el consentimiento o "/dashboard" si ya se
- * aceptó.
+ * aceptó. `locale` alimenta el selector de idioma.
  */
-export function LandingNav({ t, accessHref }: { t: LandingMessages["nav"]; accessHref: string }) {
+export function LandingNav({
+  t,
+  accessHref,
+  locale,
+}: {
+  t: LandingMessages["nav"];
+  accessHref: string;
+  locale: Locale;
+}) {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-bg/70 backdrop-blur">
       <nav
@@ -48,13 +58,20 @@ export function LandingNav({ t, accessHref }: { t: LandingMessages["nav"]; acces
           </Link>
         </div>
 
-        <Link
-          href={accessHref}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          <ShieldCheck className="h-4 w-4" aria-hidden />
-          {t.access}
-        </Link>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LandingLangSwitcher
+            locale={locale}
+            ariaLabel={t.langAria}
+            label={locale === "es" ? t.switchToEn : t.switchToEs}
+          />
+          <Link
+            href={accessHref}
+            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden />
+            {t.access}
+          </Link>
+        </div>
       </nav>
     </header>
   );
