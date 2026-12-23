@@ -41,7 +41,7 @@ export function LandingNav({
           </span>
         </Link>
 
-        <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+        <div className="hidden items-center gap-6 font-mono text-2xs font-medium uppercase tracking-[0.14em] text-muted-foreground md:flex">
           <a href="#producto" className="transition-colors hover:text-foreground">
             {t.product}
           </a>
@@ -64,7 +64,7 @@ export function LandingNav({
           />
           <Link
             href={accessHref}
-            className="hidden items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:inline-flex"
+            className="hidden items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:inline-flex"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden />
             {t.access}
