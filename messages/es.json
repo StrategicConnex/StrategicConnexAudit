@@ -914,7 +914,22 @@
       ],
       "mockCaption": "Panel de cobertura MITRE ATT&CK de SCAUDIT Pro"
     },
+    "ticker": {
+      "items": [
+        "MITRE ATT&CK",
+        "API REST",
+        "Reportes PDF",
+        "Mapa Geo",
+        "Alertas SIEM",
+        "Anomaly detection",
+        "Adversary simulation",
+        "Plugins",
+        "PWA",
+        "i18n"
+      ]
+    },
     "features": {
+      "eyebrow": "Funcionalidades",
       "heading": "Funcionalidades",
       "subheading": "Un panel unificado para la superficie de ataque y la postura técnica.",
       "items": [
@@ -961,6 +976,7 @@
       ]
     },
     "whatNew": {
+      "eyebrow": "Novedades",
       "heading": "Novedades",
       "items": [
         {
@@ -984,6 +1000,25 @@
           "body": "Gestión visual de keys con tracking de uso y alertas de expiración."
         }
       ]
+    },
+    "showcase": {
+      "eyebrow": "Producto",
+      "heading": "Así se ve",
+      "subheading": "Pantallas reales de SCAUDIT Pro, sin retoques.",
+      "items": [
+        {
+          "caption": "Cobertura MITRE ATT&CK por táctica"
+        },
+        {
+          "caption": "Mapa Geo de activos"
+        }
+      ]
+    },
+    "access": {
+      "eyebrow": "Acceso",
+      "heading": "¿Listo para auditar tu superficie?",
+      "subheading": "Acepta el aviso legal y entra a la beta.",
+      "cta": "Entrar a la beta"
     },
     "footer": {
       "brand": "SCAUDIT Pro",

@@ -29,14 +29,31 @@ export type LandingMessages = {
     stats: { label: string; value: string }[];
     mockCaption: string;
   };
+  ticker: {
+    items: string[];
+  };
   features: {
+    eyebrow: string;
     heading: string;
     subheading: string;
     items: { title: string; body: string }[];
   };
   whatNew: {
+    eyebrow: string;
     heading: string;
     items: { title: string; body: string }[];
+  };
+  showcase: {
+    eyebrow: string;
+    heading: string;
+    subheading: string;
+    items: { caption: string }[];
+  };
+  access: {
+    eyebrow: string;
+    heading: string;
+    subheading: string;
+    cta: string;
   };
   footer: {
     brand: string;

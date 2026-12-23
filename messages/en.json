@@ -914,7 +914,22 @@
       ],
       "mockCaption": "SCAUDIT Pro MITRE ATT&CK coverage panel"
     },
+    "ticker": {
+      "items": [
+        "MITRE ATT&CK",
+        "REST API",
+        "PDF reports",
+        "Geo map",
+        "SIEM alerts",
+        "Anomaly detection",
+        "Adversary simulation",
+        "Plugins",
+        "PWA",
+        "i18n"
+      ]
+    },
     "features": {
+      "eyebrow": "Features",
       "heading": "Features",
       "subheading": "A unified panel for the attack surface and technical posture.",
       "items": [
@@ -961,6 +976,7 @@
       ]
     },
     "whatNew": {
+      "eyebrow": "What's new",
       "heading": "What's new",
       "items": [
         {
@@ -984,6 +1000,25 @@
           "body": "Visual key management with usage tracking and expiry alerts."
         }
       ]
+    },
+    "showcase": {
+      "eyebrow": "Product",
+      "heading": "See it in action",
+      "subheading": "Real SCAUDIT Pro screens, no mockups.",
+      "items": [
+        {
+          "caption": "MITRE ATT&CK coverage by tactic"
+        },
+        {
+          "caption": "Asset geo map"
+        }
+      ]
+    },
+    "access": {
+      "eyebrow": "Access",
+      "heading": "Ready to audit your attack surface?",
+      "subheading": "Accept the legal notice and enter the beta.",
+      "cta": "Enter the beta"
     },
     "footer": {
       "brand": "SCAUDIT Pro",
