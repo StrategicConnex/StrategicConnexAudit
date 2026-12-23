@@ -1,5 +1,6 @@
 import { LandingNav } from "./LandingNav";
 import { LandingHero } from "./LandingHero";
+import { LandingTicker } from "./LandingTicker";
 import { LandingFeatures } from "./LandingFeatures";
 import { LandingWhatNew } from "./LandingWhatNew";
 import { LandingFooter } from "./LandingFooter";
@@ -42,6 +43,7 @@ export function Landing({
       <LandingNav t={t.nav} accessHref={accessHref} locale={locale} />
       <main id="main-content" className="flex-1">
         <LandingHero t={t.hero} accessHref={accessHref} />
+        <LandingTicker t={t.ticker} />
         {!accepted && <DisclaimerInline redirectTo="/login" />}
         <LandingFeatures t={t.features} />
         <LandingWhatNew t={t.whatNew} />
