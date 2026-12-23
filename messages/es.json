@@ -877,5 +877,120 @@
     "note": "Nota",
     "evidenceUrl": "URL de evidencia (https)",
     "openFindings": "Hallazgos abiertos"
+  },
+  "landing": {
+    "nav": {
+      "primary": "SCAUDIT",
+      "brand": "Pro",
+      "product": "Producto",
+      "features": "Funcionalidades",
+      "whatNew": "Novedades",
+      "plans": "Planes",
+      "docs": "Docs",
+      "access": "Acceder"
+    },
+    "hero": {
+      "badge": "Beta · Open source (MIT)",
+      "title": "Inteligencia de red y superficie de ataque, continua",
+      "subtitle": "SCAUDIT Pro reúne inteligencia cibernética, monitoreo de superficie de ataque y auditoría técnica en un solo panel: descubrimiento de activos, mapeo MITRE ATT&CK, alertas SIEM multi-canal y un Copilot de IA para remediación.",
+      "ctaPrimary": "Entrar a la beta",
+      "ctaSecondary": "Ver funcionalidades",
+      "stats": [
+        {
+          "label": "Activos",
+          "value": "Descubrimiento c/6h"
+        },
+        {
+          "label": "MITRE",
+          "value": "Técnicas mapeadas"
+        },
+        {
+          "label": "SIEM",
+          "value": "Alertas multi-canal"
+        }
+      ],
+      "mockCaption": "Captura del dashboard — se reemplaza por screenshot real"
+    },
+    "features": {
+      "heading": "Funcionalidades",
+      "subheading": "Un panel unificado para la superficie de ataque y la postura técnica.",
+      "items": [
+        {
+          "title": "Descubrimiento continuo de activos",
+          "body": "DNS brute force, logs de Certificate Transparency y detección de shadow assets, orquestado cada 6 h."
+        },
+        {
+          "title": "MITRE ATT&CK mapping",
+          "body": "Cada hallazgo se mapea a técnicas MITRE con badge y dashboard de cobertura por táctica."
+        },
+        {
+          "title": "API pública REST + Swagger",
+          "body": "Endpoints con API Key, rate limiting por key, spec OpenAPI 3.0 y playground interactivo."
+        },
+        {
+          "title": "Reportes PDF white-label",
+          "body": "Informe profesional con branding del cliente, gráficos de severidad y exportación CSV."
+        },
+        {
+          "title": "Mapa Geo interactivo",
+          "body": "Visualización GeoIP de activos con Leaflet: markers, clusters y severidad por color."
+        },
+        {
+          "title": "Alertas SIEM multi-canal",
+          "body": "Reglas de detección que disparan a Slack, PagerDuty, Splunk y email, con heartbeat."
+        },
+        {
+          "title": "Anomaly detection",
+          "body": "Z-score móvil sobre latencia y error rate, sin dependencias ML externas."
+        },
+        {
+          "title": "Adversary simulation",
+          "body": "Escenarios estilo Atomic Red Team cubriendo tácticas MITRE, on-demand y por cron."
+        },
+        {
+          "title": "Plugin marketplace",
+          "body": "Plugins oficiales que se ejecutan como herramientas nativas desde la pestaña de inteligencia."
+        },
+        {
+          "title": "PWA + i18n",
+          "body": "App instalable con modo offline y push notifications; interfaz es/en."
+        }
+      ]
+    },
+    "whatNew": {
+      "heading": "Novedades",
+      "items": [
+        {
+          "title": "Self-RUM",
+          "body": "El propio scaudit.vercel.app reporta sus Core Web Vitals al proyecto dedicado."
+        },
+        {
+          "title": "Live Streaming Metrics",
+          "body": "Barra flotante con uptime %, latencia y findings en vivo."
+        },
+        {
+          "title": "Benchmarking vs industria",
+          "body": "Percentiles P25/P75/P95 con radar chart."
+        },
+        {
+          "title": "Pool IA multi-proveedor con failover",
+          "body": "OpenRouter primario + failover Groq → Gemini, verificados en vivo."
+        },
+        {
+          "title": "API Keys dashboard",
+          "body": "Gestión visual de keys con tracking de uso y alertas de expiración."
+        }
+      ]
+    },
+    "footer": {
+      "brand": "SCAUDIT Pro",
+      "tagline": "Plataforma de inteligencia de red, monitoreo de superficie de ataque y auditoría técnica. Producto en beta — open source (MIT).",
+      "docs": "Documentación",
+      "plans": "Planes",
+      "mitre": "MITRE coverage",
+      "legal": "Aviso legal",
+      "contact": "Contacto",
+      "rights": "Strategic Connex · SCAUDIT Pro"
+    }
   }
 }

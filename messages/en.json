@@ -877,5 +877,120 @@
     "note": "Note",
     "evidenceUrl": "Evidence URL (https)",
     "openFindings": "Open findings"
+  },
+  "landing": {
+    "nav": {
+      "primary": "SCAUDIT",
+      "brand": "Pro",
+      "product": "Product",
+      "features": "Features",
+      "whatNew": "What's new",
+      "plans": "Plans",
+      "docs": "Docs",
+      "access": "Access"
+    },
+    "hero": {
+      "badge": "Beta · Open source (MIT)",
+      "title": "Continuous network intelligence and attack surface",
+      "subtitle": "SCAUDIT Pro brings together cyber intelligence, attack surface monitoring and technical auditing in a single panel: asset discovery, MITRE ATT&CK mapping, multi-channel SIEM alerts and an AI Copilot for remediation.",
+      "ctaPrimary": "Enter the beta",
+      "ctaSecondary": "See features",
+      "stats": [
+        {
+          "label": "Assets",
+          "value": "Discovery every 6h"
+        },
+        {
+          "label": "MITRE",
+          "value": "Mapped techniques"
+        },
+        {
+          "label": "SIEM",
+          "value": "Multi-channel alerts"
+        }
+      ],
+      "mockCaption": "Dashboard capture — replaced by a real screenshot"
+    },
+    "features": {
+      "heading": "Features",
+      "subheading": "A unified panel for the attack surface and technical posture.",
+      "items": [
+        {
+          "title": "Continuous asset discovery",
+          "body": "DNS brute force, Certificate Transparency logs and shadow-asset detection, orchestrated every 6h."
+        },
+        {
+          "title": "MITRE ATT&CK mapping",
+          "body": "Each finding maps to MITRE techniques with a badge and a per-tactic coverage dashboard."
+        },
+        {
+          "title": "Public REST API + Swagger",
+          "body": "Endpoints with API Key, per-key rate limiting, OpenAPI 3.0 spec and an interactive playground."
+        },
+        {
+          "title": "White-label PDF reports",
+          "body": "Professional report with client branding, severity charts and CSV export."
+        },
+        {
+          "title": "Interactive Geo map",
+          "body": "GeoIP visualization of assets with Leaflet: markers, clusters and severity by color."
+        },
+        {
+          "title": "Multi-channel SIEM alerts",
+          "body": "Detection rules that fire to Slack, PagerDuty, Splunk and email, with heartbeat."
+        },
+        {
+          "title": "Anomaly detection",
+          "body": "Moving Z-score over latency and error rate, with no external ML dependencies."
+        },
+        {
+          "title": "Adversary simulation",
+          "body": "Atomic Red Team-style scenarios covering MITRE tactics, on-demand and by cron."
+        },
+        {
+          "title": "Plugin marketplace",
+          "body": "Official plugins that run as native tools from the intelligence tab."
+        },
+        {
+          "title": "PWA + i18n",
+          "body": "Installable app with offline mode and push notifications; es/en interface."
+        }
+      ]
+    },
+    "whatNew": {
+      "heading": "What's new",
+      "items": [
+        {
+          "title": "Self-RUM",
+          "body": "scaudit.vercel.app itself reports its Core Web Vitals to a dedicated project."
+        },
+        {
+          "title": "Live Streaming Metrics",
+          "body": "Floating bar with uptime %, latency and live findings."
+        },
+        {
+          "title": "Benchmarking vs industry",
+          "body": "P25/P75/P95 percentiles with a radar chart."
+        },
+        {
+          "title": "Multi-provider AI pool with failover",
+          "body": "OpenRouter primary + Groq → Gemini failover, verified live."
+        },
+        {
+          "title": "API Keys dashboard",
+          "body": "Visual key management with usage tracking and expiry alerts."
+        }
+      ]
+    },
+    "footer": {
+      "brand": "SCAUDIT Pro",
+      "tagline": "Network intelligence, attack surface monitoring and technical auditing platform. Beta product — open source (MIT).",
+      "docs": "Documentation",
+      "plans": "Plans",
+      "mitre": "MITRE coverage",
+      "legal": "Legal notice",
+      "contact": "Contact",
+      "rights": "Strategic Connex · SCAUDIT Pro"
+    }
   }
 }
