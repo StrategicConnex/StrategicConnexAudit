@@ -5,19 +5,19 @@ import type { LandingMessages } from "./landing-messages";
 // Orden paralelo a landing.showcase.items.
 const SHOTS = [
   {
-    src: "/landing/panel-swagger.jpg",
+    src: "/landing/panel-swagger.webp",
     alt: "Playground Swagger con los endpoints de la API pública REST de SCAUDIT Pro",
     width: 1440,
     height: 900,
   },
   {
-    src: "/landing/panel-docs.jpg",
+    src: "/landing/panel-docs.webp",
     alt: "Portada de la documentación técnica de SCAUDIT Pro",
     width: 1440,
     height: 900,
   },
   {
-    src: "/landing/panel-geo.jpg",
+    src: "/landing/panel-geo.webp",
     alt: "Mapa Geo de infraestructura de SCAUDIT Pro con el nodo objetivo geolocalizado",
     width: 1552,
     height: 890,

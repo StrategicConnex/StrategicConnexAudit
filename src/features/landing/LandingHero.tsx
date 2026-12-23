@@ -6,7 +6,7 @@ import type { LandingMessages } from "./landing-messages";
 /**
  * Hero del landing (server component). Textos desde t.hero.
  * Imagen: captura real del panel de cobertura MITRE ATT&CK
- * (public/landing/panel-mitre.jpg). No se inventan UI ni métricas.
+ * (public/landing/panel-mitre.webp). No se inventan UI ni métricas.
  */
 export function LandingHero({ t, accessHref }: { t: LandingMessages["hero"]; accessHref: string }) {
   return (
@@ -76,7 +76,7 @@ export function LandingHero({ t, accessHref }: { t: LandingMessages["hero"]; acc
 
           <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
             <Image
-              src="/landing/panel-mitre.jpg"
+              src="/landing/panel-mitre.webp"
               alt="Panel de cobertura MITRE ATT&CK de SCAUDIT Pro"
               width={1440}
               height={1024}
