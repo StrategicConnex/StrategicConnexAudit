@@ -23,7 +23,7 @@ export async function DisclaimerInline({ redirectTo = "/login" }: { redirectTo?:
     <section
       id="acceso"
       aria-labelledby="disclaimer-inline-title"
-      className="border-t border-border/60 bg-bg"
+      className="border-t border-border/60 bg-background"
     >
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <div className="flex items-center gap-3 text-primary">

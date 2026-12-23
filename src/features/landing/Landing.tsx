@@ -36,7 +36,7 @@ export function Landing({
   return (
     <div
       data-theme="dark"
-      className="flex min-h-full flex-col bg-bg text-fg"
+      className="flex min-h-full flex-col bg-background text-foreground"
       style={{ colorScheme: "dark" }}
     >
       <LandingNav t={t.nav} accessHref={accessHref} locale={locale} />

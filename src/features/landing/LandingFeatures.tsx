@@ -29,7 +29,7 @@ const ICONS = [
 /** Grid de funcionalidades (server component). Textos desde t.features. */
 export function LandingFeatures({ t }: { t: LandingMessages["features"] }) {
   return (
-    <section id="funcionalidades" className="border-t border-border/60 bg-bg">
+    <section id="funcionalidades" className="border-t border-border/60 bg-background">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
         <div className="max-w-2xl">
           <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-foreground">

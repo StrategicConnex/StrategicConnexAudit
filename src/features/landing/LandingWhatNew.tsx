@@ -19,7 +19,7 @@ export function LandingWhatNew({ t }: { t: LandingMessages["whatNew"] }) {
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {t.items.map((n) => (
-            <li key={n.title} className="rounded-lg border border-border bg-bg p-5">
+            <li key={n.title} className="rounded-lg border border-border bg-background p-5">
               <h3 className="font-semibold text-foreground">{n.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{n.body}</p>
             </li>

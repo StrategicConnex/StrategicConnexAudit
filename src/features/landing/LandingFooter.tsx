@@ -4,7 +4,7 @@ import type { LandingMessages } from "./landing-messages";
 
 export function LandingFooter({ t }: { t: LandingMessages["footer"] }) {
   return (
-    <footer className="border-t border-border/60 bg-bg">
+    <footer className="border-t border-border/60 bg-background">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row">
           <div className="max-w-sm space-y-3">

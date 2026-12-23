@@ -60,8 +60,8 @@ export function LandingHero({ t, accessHref }: { t: LandingMessages["hero"]; acc
 
         {/* Imagen del panel (ilustración de marketing, no captura con datos) */}
         <div className="glass-card-hero relative rounded-xl border border-border bg-card p-3">
-          <div className="overflow-hidden rounded-lg border border-border/60 bg-bg">
-            <div className="flex items-center gap-1.5 border-b border-border/60 bg-bg/60 px-3 py-2">
+          <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
+            <div className="flex items-center gap-1.5 border-b border-border/60 bg-background/60 px-3 py-2">
               <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-primary/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-secondary/70" />
