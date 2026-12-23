@@ -67,10 +67,10 @@ export function LandingHero({ t, accessHref }: { t: LandingMessages["hero"]; acc
               <span className="h-2.5 w-2.5 rounded-full bg-secondary/70" />
             </div>
             <Image
-              src="/landing/dashboard-hero.jpg"
-              alt="Vista ilustrativa del panel de SCAUDIT Pro"
-              width={1600}
-              height={1073}
+              src="/landing/panel-mitre.jpg"
+              alt="Panel de cobertura MITRE ATT&CK de SCAUDIT Pro"
+              width={1440}
+              height={1024}
               className="block h-auto w-full"
               priority
             />

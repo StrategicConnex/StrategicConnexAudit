@@ -909,7 +909,7 @@
           "value": "Alertas multi-canal"
         }
       ],
-      "mockCaption": "Vista ilustrativa del panel de SCAUDIT Pro"
+      "mockCaption": "Panel de cobertura MITRE ATT&CK de SCAUDIT Pro"
     },
     "features": {
       "heading": "Funcionalidades",
