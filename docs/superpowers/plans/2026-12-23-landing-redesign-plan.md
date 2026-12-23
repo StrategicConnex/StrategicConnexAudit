@@ -116,8 +116,8 @@ Agregar dentro de `landing` (sin quitar claves existentes salvo que se indique):
 | Clave | ES | EN |
 |---|---|---|
 | `ticker.items` | `["MITRE ATT&CK", "API REST", "Reportes PDF", "Mapa Geo", "Alertas SIEM", "Anomaly detection", "Adversary simulation", "Plugins", "PWA", "i18n"]` | `["MITRE ATT&CK", "REST API", "PDF reports", "Geo map", "SIEM alerts", "Anomaly detection", "Adversary simulation", "Plugins", "PWA", "i18n"]` |
-| `features.eyebrow` | `Funcionalidades` | `Features` |
-| `whatNew.eyebrow` | `Novedades` | `What's new` |
+| `features.eyebrow` | `Capacidades` | `Capabilities` |
+| `whatNew.eyebrow` | `Últimos cambios` | `Latest changes` |
 | `showcase.eyebrow` | `Producto` | `Product` |
 | `showcase.heading` | `Así se ve` | `See it in action` |
 | `showcase.subheading` | `Pantallas reales de SCAUDIT Pro, sin retoques.` | `Real SCAUDIT Pro screens, no mockups.` |
@@ -128,6 +128,10 @@ Agregar dentro de `landing` (sin quitar claves existentes salvo que se indique):
 | `access.cta` | `Entrar a la beta` | `Enter the beta` |
 
 Notas:
+- Los eyebrows son etiquetas cortas y distintas del `heading` de su sección; no repiten
+  el título. Se muestran encima del `h2` como `NN — {t.eyebrow}` con el número en
+  `text-primary` y la etiqueta en mono `text-muted-foreground`:
+  `02 — Capacidades`, `03 — Últimos cambios`, `04 — Producto`, `05 — Acceso`.
 - `hero.title` puede quedar igual; si en la Fase 3 se parte en dos líneas visuales, se
   hace con `max-w`/saltos por CSS, no cambiando el texto (o cambiar el texto en ambos
   idiomas si se decide acortar; mantener paridad).

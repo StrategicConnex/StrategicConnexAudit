@@ -929,7 +929,7 @@
       ]
     },
     "features": {
-      "eyebrow": "Features",
+      "eyebrow": "Capabilities",
       "heading": "Features",
       "subheading": "A unified panel for the attack surface and technical posture.",
       "items": [
@@ -976,7 +976,7 @@
       ]
     },
     "whatNew": {
-      "eyebrow": "What's new",
+      "eyebrow": "Latest changes",
       "heading": "What's new",
       "items": [
         {
