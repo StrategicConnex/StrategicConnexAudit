@@ -22,8 +22,8 @@ test.describe("Authentication Guards", () => {
   // /login puede tardar mientras el dev server compila la página (cold-start
   // verificado 2026-10-19: el goto resuelve networkidle antes de que la
   // navegación del redirect finalice y el default de 5 s quedaba corto).
-  test("Dashboard / redirects to /login when unauthenticated", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+  test("Dashboard /dashboard redirects to /login when unauthenticated", async ({ page }) => {
+    await page.goto("/dashboard", { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/\/login/, { timeout: 30000 });
     await expect(page.locator("h1")).toContainText(/StrategicAudit/i, { timeout: 30000 });
   });
