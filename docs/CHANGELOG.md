@@ -4,7 +4,7 @@ title: Changelog
 nav_order: 6
 permalink: /docs/changelog
 version: 1.3
-fecha: 2026-12-23
+fecha: 2026-12-24
 autor: Equipo SCAUDIT
 estado: Aprobado
 ---
@@ -21,6 +21,11 @@ estado: Aprobado
 </details>
 
 ---
+
+### ✅ 2026-12-24 - TD-27 RESUELTA: ventana 24 h de app_logs limpia
+
+- **TD-27 RESUELTA**: consulta de solo lectura a `app_logs` a las **2026-12-24T04:18:45.281Z** → **0 eventos `chat.citation.unverified` en las últimas 24 h** (último evento 2026-12-22T02:17:37.949Z); la precondición `critical` ≤ 7 d sigue vigente (1 hallazgo). Se cumplen los tres criterios: n ≥ 20 turnos streamed con `unverifiedCount == 0` (22/22 con `groq:openai/gpt-oss-120b`), citas reales verificadas (20/22 con ≥ 1 cita, 16 ids reales del proyecto) y ventana de 24 h limpia. Sin fixture sintético.
+- **Tablero**: 29 deudas → 26 resueltas, 1 abierta (TD-18 — RESEND_API_KEY por diseño) y 2 parciales (TD-23, TD-28). REQ-002 sigue ABIERTO (G-1/G-2).
 
 ### 2026-12-23 - TD-08: 70/70 snapshots Drizzle reconstruidos
 
