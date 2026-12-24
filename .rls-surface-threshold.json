@@ -1,7 +1,7 @@
 {
-  "maxDirectDbCalls": 198,
+  "maxDirectDbCalls": 197,
   "maxDbCallsOutsideWithRLS": 82,
-  "maxTotalCalls": 280,
+  "maxTotalCalls": 279,
   "allowedFiles": [
     "src/app/admin/actions.ts",
     "src/app/admin/page.tsx",
@@ -30,7 +30,6 @@
     "src/app/api/telemetry/vitals/route.ts",
     "src/app/api/webhooks/cicd/route.ts",
     "src/app/p/[token]/page.tsx",
-    "src/app/pricing/page.tsx",
     "src/app/s/[id]/page.tsx",
     "src/server/ai/ai-usage.ts",
     "src/server/ai/eval-runner.ts",
@@ -197,10 +196,6 @@
     },
     "src/app/p/[token]/page.tsx": {
       "directDb": 8,
-      "dbSinEnvolver": 0
-    },
-    "src/app/pricing/page.tsx": {
-      "directDb": 1,
       "dbSinEnvolver": 0
     },
     "src/app/s/[id]/page.tsx": {
